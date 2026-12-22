@@ -1,0 +1,892 @@
+{
+ "shops": [
+  {
+   "id": "n-az",
+   "name": "AppleZone",
+   "kind": "Telefonlar",
+   "color": "#234685",
+   "initials": "AP",
+   "lat": 41.075,
+   "lng": 71.814,
+   "address": "Bobur ko‘chasi, 21",
+   "hours": "Har kuni 10:00–21:00",
+   "about": "Smartfon va planshetlar. Do‘kon kafolati.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": true
+  },
+  {
+   "id": "n-bm",
+   "name": "Baraka Market",
+   "kind": "Oziq-ovqat",
+   "color": "#6B4E16",
+   "initials": "BM",
+   "lat": 41.065,
+   "lng": 71.8255,
+   "address": "Guliston mahallasi, 7",
+   "hours": "Har kuni 08:00–22:00",
+   "about": "Mahalla do‘koni: non, sut, sabzavot, ichimliklar.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-ca",
+   "name": "Cyber Arena",
+   "kind": "Game club",
+   "color": "#251A46",
+   "initials": "CA",
+   "lat": 41.084,
+   "lng": 71.83,
+   "address": "Yoshlar ko‘chasi, 8",
+   "hours": "Har kuni 10:00–02:00",
+   "about": "PlayStation 5, kompyuterlar, VIP xona. Oldindan band qiling.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-cv",
+   "name": "Chortoq Avto",
+   "kind": "Avtosalon",
+   "color": "#2B3A55",
+   "initials": "CA",
+   "lat": 41.087,
+   "lng": 71.8,
+   "address": "Namangan yo‘li, 2-km",
+   "hours": "Du–Sh 09:00–18:00",
+   "about": "Yangi va ishlatilgan avtomobillar.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-db",
+   "name": "Dehqon bozori",
+   "kind": "Mahalliy mahsulotlar",
+   "color": "#3F7D3A",
+   "initials": "DB",
+   "lat": 41.06,
+   "lng": 71.8275,
+   "address": "Chortoq dehqon bozori",
+   "hours": "Har kuni 06:00–18:00",
+   "about": "Mahalliy dehqonlardan meva va sabzavotlar.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-ip",
+   "name": "iPoint",
+   "kind": "Telefonlar va aksessuarlar",
+   "color": "#2E5E4E",
+   "initials": "IP",
+   "lat": 41.062,
+   "lng": 71.826,
+   "address": "Mustaqillik ko‘chasi, 5",
+   "hours": "Har kuni 09:00–21:00",
+   "about": "Smartfonlar va aksessuarlar. Eski telefonni almashtirish mumkin.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-mp",
+   "name": "Mobile Plus",
+   "kind": "Telefonlar va gadjetlar",
+   "color": "#5C7194",
+   "initials": "MP",
+   "lat": 41.059,
+   "lng": 71.81,
+   "address": "Chortoq bozori, 2-qator",
+   "hours": "Har kuni 09:00–19:00",
+   "about": "Telefonlar, quloqchinlar, g‘iloflar.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-nb",
+   "name": "Nafis Beauty",
+   "kind": "Go‘zallik saloni",
+   "color": "#705071",
+   "initials": "NB",
+   "lat": 41.077,
+   "lng": 71.8275,
+   "address": "Guliston ko‘chasi, 4",
+   "hours": "Du–Sh 09:00–20:00",
+   "about": "Soch turmaklash, bo‘yash, manikyur.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-nm",
+   "name": "Nur Market",
+   "kind": "Oziq-ovqat",
+   "color": "#177550",
+   "initials": "NM",
+   "lat": 41.071,
+   "lng": 71.816,
+   "address": "Alisher Navoiy ko‘chasi, 3",
+   "hours": "Har kuni 07:00–23:00",
+   "about": "Oziq-ovqat va ichimliklar. Har kuni yangi mahsulotlar.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-qm",
+   "name": "Qulay Mebel",
+   "kind": "Mebel do‘koni",
+   "color": "#816855",
+   "initials": "QM",
+   "lat": 41.057,
+   "lng": 71.831,
+   "address": "Sanoat ko‘chasi, 15",
+   "hours": "Har kuni 09:00–19:00",
+   "about": "Yumshoq mebel, oshxona va yotoqxona mebellari.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": true
+  },
+  {
+   "id": "n-ta",
+   "name": "Toza Avtomoyka",
+   "kind": "Avtomobil yuvish",
+   "color": "#255A8C",
+   "initials": "TA",
+   "lat": 41.079,
+   "lng": 71.813,
+   "address": "Namangan yo‘li, 1",
+   "hours": "Har kuni 08:00–21:00",
+   "about": "Kompleks yuvish, salon tozalash. Navbatsiz — oldindan band qiling.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  },
+  {
+   "id": "n-tm",
+   "name": "Techno Market",
+   "kind": "Texnika va telefonlar",
+   "color": "#153759",
+   "initials": "TM",
+   "lat": 41.0725,
+   "lng": 71.8235,
+   "address": "Navoiy ko‘chasi, 12",
+   "hours": "Har kuni 09:00–22:00",
+   "about": "Telefonlar, maishiy texnika va aksessuarlar. Rasmiy kafolat, muddatli to‘lov.",
+   "since": "15-dekabr",
+   "promo": "27-dekabr",
+   "promoText": "Kir yuvish mashinalariga yetkazib berish bepul",
+   "delivery": true
+  },
+  {
+   "id": "n-ux",
+   "name": "Usta xizmati",
+   "kind": "Santexnika va ta’mir",
+   "color": "#8A4B2A",
+   "initials": "UX",
+   "lat": 41.063,
+   "lng": 71.812,
+   "address": "Bog‘ishamol mahallasi",
+   "hours": "Har kuni 08:00–20:00",
+   "about": "Santexnika, elektr, maishiy texnika ta’miri. Uyga chiqib ishlaymiz.",
+   "since": "15-dekabr",
+   "promo": null,
+   "promoText": null,
+   "delivery": false
+  }
+ ],
+ "listings": [
+  {
+   "id": "n-az-sp128",
+   "shop": "n-az",
+   "cat": "phone",
+   "title": "Smartfon Pro · 128 GB",
+   "img": "/sample/phone.jpg",
+   "price": 9450000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": "Yetkazib berish bor — 20 000 so‘m",
+   "delivSub": "1–2 soat · Chortoq bo‘ylab · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": "Yangi, qutisi ochilmagan. Qora titan rang. Do‘kon kafolati — 1 yil. Boshqa ranglar haqida chatda so‘rashingiz mumkin.",
+   "kv": [
+    [
+     "Xotira",
+     "128 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Rangi",
+     "Qora titan"
+    ],
+    [
+     "Kafolat",
+     "1 yil, do‘kon"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-az-sp256",
+   "shop": "n-az",
+   "cat": "phone",
+   "title": "Smartfon Pro · 256 GB",
+   "img": "/sample/phone.jpg",
+   "price": 10900000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 8,
+   "deliv": "Yetkazib berish bor — 20 000 so‘m",
+   "delivSub": "1–2 soat · Chortoq bo‘ylab · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Xotira",
+     "256 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "14-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-bm-cola",
+   "shop": "n-bm",
+   "cat": "food",
+   "title": "Kola ichimligi · 1,5 L",
+   "img": "/sample/cola.jpg",
+   "price": 9000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-bm-tom",
+   "shop": "n-bm",
+   "cat": "food",
+   "title": "Pomidor, mahalliy",
+   "img": "/sample/tomato.jpg",
+   "price": 7000,
+   "unit": "so‘m/kg",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-ca-ps",
+   "shop": "n-ca",
+   "cat": "leisure",
+   "title": "PlayStation · 1 soat",
+   "img": "/sample/gamepad.jpg",
+   "price": 12000,
+   "unit": "so‘m/soat",
+   "tags": [],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": true,
+   "desc": "PlayStation 5, katta ekran, 2 ta joystik. Oldindan band qiling — joy kafolatlanadi.",
+   "kv": [],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-cv-car",
+   "shop": "n-cv",
+   "cat": "auto",
+   "title": "Oilaviy avtomobil, 2023",
+   "img": "/sample/car.jpg",
+   "price": 145000000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Ishlatilgan"
+   ],
+   "confirmed": 9,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Bitta egasi bo‘lgan, avtomat uzatma. Probeg 18 000 km. Hujjatlari tayyor.",
+   "kv": [
+    [
+     "Holati",
+     "Ishlatilgan"
+    ],
+    [
+     "Yili",
+     "2023"
+    ],
+    [
+     "Probeg",
+     "18 000 km"
+    ],
+    [
+     "Uzatma",
+     "Avtomat"
+    ],
+    [
+     "Rangi",
+     "Oq"
+    ]
+   ],
+   "posted": "13-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-db-tom",
+   "shop": "n-db",
+   "cat": "food",
+   "title": "Pomidor, mahalliy",
+   "img": "/sample/tomato.jpg",
+   "price": 6000,
+   "unit": "so‘m/kg",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Mahalliy issiqxona pomidori, har kuni ertalab yangi.",
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 3 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-ip-sp128",
+   "shop": "n-ip",
+   "cat": "phone",
+   "title": "Smartfon Pro · 128 GB",
+   "img": "/sample/phone.jpg",
+   "price": 9390000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Yangi, qutisi ochilmagan. Qora titan rang. Do‘kon kafolati — 1 yil. Boshqa ranglar haqida chatda so‘rashingiz mumkin.",
+   "kv": [
+    [
+     "Xotira",
+     "128 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Rangi",
+     "Qora titan"
+    ],
+    [
+     "Kafolat",
+     "1 yil, do‘kon"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 4 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-ip-sp256",
+   "shop": "n-ip",
+   "cat": "phone",
+   "title": "Smartfon Pro · 256 GB",
+   "img": "/sample/phone.jpg",
+   "price": 10750000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Xotira",
+     "256 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "14-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 2 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-ip-spm256",
+   "shop": "n-ip",
+   "cat": "phone",
+   "title": "Smartfon Pro Max · 256 GB",
+   "img": "/sample/phone.jpg",
+   "price": 14000000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Xotira",
+     "256 GB"
+    ],
+    [
+     "Ekran",
+     "6,7 dyuym"
+    ]
+   ],
+   "posted": "14-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-mp-sp128",
+   "shop": "n-mp",
+   "cat": "phone",
+   "title": "Smartfon Pro · 128 GB",
+   "img": "/sample/phone.jpg",
+   "price": 9700000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Yangi, qutisi ochilmagan. Qora titan rang. Do‘kon kafolati — 1 yil. Boshqa ranglar haqida chatda so‘rashingiz mumkin.",
+   "kv": [
+    [
+     "Xotira",
+     "128 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Rangi",
+     "Qora titan"
+    ],
+    [
+     "Kafolat",
+     "1 yil, do‘kon"
+    ]
+   ],
+   "posted": "14-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-mp-wash8",
+   "shop": "n-mp",
+   "cat": "tech",
+   "title": "Kir yuvish mashinasi · 8 kg",
+   "img": "/sample/washer.jpg",
+   "price": 3950000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Sig‘imi",
+     "8 kg"
+    ],
+    [
+     "Kafolat",
+     "1 yil"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 2 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-nb-dryer",
+   "shop": "n-nb",
+   "cat": "beauty",
+   "title": "Soch quritgich · 2200 W",
+   "img": "/sample/dryer.jpg",
+   "price": 385000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 9,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "13-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-nb-hair",
+   "shop": "n-nb",
+   "cat": "beauty",
+   "title": "Soch turmaklash",
+   "img": "/sample/dryer.jpg",
+   "price": 150000,
+   "unit": "so‘mdan",
+   "tags": [],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": true,
+   "desc": "To‘y va bayramlar uchun turmaklash. Oldindan yoziling.",
+   "kv": [],
+   "posted": "14-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-nm-cola",
+   "shop": "n-nm",
+   "cat": "food",
+   "title": "Kola ichimligi · 1,5 L",
+   "img": "/sample/cola.jpg",
+   "price": 8500,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Salqin holda. 6 tadan olsangiz — chegirma.",
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 2 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-nm-tom",
+   "shop": "n-nm",
+   "cat": "food",
+   "title": "Pomidor, mahalliy",
+   "img": "/sample/tomato.jpg",
+   "price": 7500,
+   "unit": "so‘m/kg",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-qm-sofa",
+   "shop": "n-qm",
+   "cat": "furniture",
+   "title": "Divan · 3 o‘rinli",
+   "img": "/sample/sofa.jpg",
+   "price": 2850000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": "Yetkazib berish bor — 50 000 so‘m",
+   "delivSub": "1 kun ichida · Chortoq tumani · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": "Yumshoq, yig‘ma. Rangi — och kulrang. Yetkazib berish va yig‘ib berish bor.",
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "O‘lchami",
+     "220 × 90 sm"
+    ],
+    [
+     "Mato",
+     "Velyur"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-ta-wash",
+   "shop": "n-ta",
+   "cat": "auto",
+   "title": "Avtomobil yuvish · kompleks",
+   "img": "/sample/car.jpg",
+   "price": 60000,
+   "unit": "so‘m",
+   "tags": [],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": true,
+   "desc": "Kuzov, salon, gilamchalar. 40 daqiqa.",
+   "kv": [],
+   "posted": "14-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-tm-dryer",
+   "shop": "n-tm",
+   "cat": "beauty",
+   "title": "Soch quritgich · 2200 W",
+   "img": "/sample/dryer.jpg",
+   "price": 320000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": "Yetkazib berish bor — 15 000 so‘m",
+   "delivSub": "30–60 daqiqa · Chortoq bo‘ylab · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": null,
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Quvvati",
+     "2200 W"
+    ],
+    [
+     "Rejimlar",
+     "3 ta"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng arzon narxYaqin atrofdagi 2 ta do‘kon ichida eng arzoni."
+  },
+  {
+   "id": "n-tm-sp128",
+   "shop": "n-tm",
+   "cat": "phone",
+   "title": "Smartfon Pro · 128 GB",
+   "img": "/sample/phone.jpg",
+   "price": 9500000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": "Yetkazib berish bor — 15 000 so‘m",
+   "delivSub": "30–60 daqiqa · Chortoq bo‘ylab · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": "Yangi, qutisi ochilmagan. Qora titan rang. Do‘kon kafolati — 1 yil. Boshqa ranglar haqida chatda so‘rashingiz mumkin.",
+   "kv": [
+    [
+     "Xotira",
+     "128 GB"
+    ],
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Rangi",
+     "Qora titan"
+    ],
+    [
+     "Kafolat",
+     "1 yil, do‘kon"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": "Eng foydali taklifEng arzonidan 430 m yaqinroq — atigi 110 000 so‘m qimmat."
+  },
+  {
+   "id": "n-tm-wash8",
+   "shop": "n-tm",
+   "cat": "tech",
+   "title": "Kir yuvish mashinasi · 8 kg",
+   "img": "/sample/washer.jpg",
+   "price": 4350000,
+   "unit": "so‘m",
+   "tags": [
+    "Mavjud",
+    "Yangi"
+   ],
+   "confirmed": 7,
+   "deliv": "Yetkazib berish bor — 15 000 so‘m",
+   "delivSub": "30–60 daqiqa · Chortoq bo‘ylab · do‘kon o‘zi yetkazadi",
+   "book": false,
+   "desc": "Yangi, qutisi ochilmagan. 8 kg, 1200 ayl/daq. Rasmiy kafolat — 2 yil.",
+   "kv": [
+    [
+     "Holati",
+     "Yangi"
+    ],
+    [
+     "Sig‘imi",
+     "8 kg"
+    ],
+    [
+     "Aylanish",
+     "1200 ayl/daq"
+    ],
+    [
+     "Energiya",
+     "A+++"
+    ],
+    [
+     "Kafolat",
+     "2 yil"
+    ]
+   ],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-ux-plumb",
+   "shop": "n-ux",
+   "cat": "masters",
+   "title": "Santexnik xizmati",
+   "img": "/sample/tools.jpg",
+   "price": 80000,
+   "unit": "so‘mdan",
+   "tags": [],
+   "confirmed": 7,
+   "deliv": null,
+   "delivSub": null,
+   "book": true,
+   "desc": "Kran, unitaz, quvurlarni almashtirish va ta’mirlash. Uyga chiqib ishlaymiz.",
+   "kv": [],
+   "posted": "15-dekabr",
+   "best": null
+  },
+  {
+   "id": "n-ux-repair",
+   "shop": "n-ux",
+   "cat": "masters",
+   "title": "Maishiy texnika ta’miri",
+   "img": "/sample/tools.jpg",
+   "price": 100000,
+   "unit": "so‘mdan",
+   "tags": [],
+   "confirmed": 8,
+   "deliv": null,
+   "delivSub": null,
+   "book": false,
+   "desc": "Kir yuvish mashinasi, muzlatkich, konditsioner ta’miri. Diagnostika bepul.",
+   "kv": [],
+   "posted": "14-dekabr",
+   "best": null
+  }
+ ]
+}
