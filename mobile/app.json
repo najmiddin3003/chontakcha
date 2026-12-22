@@ -15,7 +15,7 @@
       "supportsTablet": true,
       "usesAppleSignIn": true,
       "associatedDomains": [
-        "applinks:chontakcham.vercel.app"
+        "applinks:chontakcha-web.vercel.app"
       ],
       "infoPlist": {
         "CFBundleDevelopmentRegion": "uz",
@@ -64,12 +64,12 @@
           "data": [
             {
               "scheme": "https",
-              "host": "chontakcham.vercel.app",
+              "host": "chontakcha-web.vercel.app",
               "pathPrefix": "/e/"
             },
             {
               "scheme": "https",
-              "host": "chontakcham.vercel.app",
+              "host": "chontakcha-web.vercel.app",
               "pathPrefix": "/b/"
             }
           ],

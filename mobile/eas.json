@@ -11,7 +11,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://chontakcham.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://chontakcha-web.vercel.app"
       }
     },
     "preview": {
@@ -20,13 +20,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://chontakcham.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://chontakcha-web.vercel.app"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://chontakcham.vercel.app"
+        "EXPO_PUBLIC_API_URL": "https://chontakcha-web.vercel.app"
       }
     }
   },

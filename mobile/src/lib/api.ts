@@ -4,7 +4,7 @@ import type { Api as ServerApi } from '@shared/api-types'
 import type { Json } from '@shared/types'
 import { getState, setToken, useStore } from './store'
 
-export const SITE = (process.env.EXPO_PUBLIC_API_URL || 'https://chontakcham.vercel.app').replace(/\/$/, '')
+export const SITE = (process.env.EXPO_PUBLIC_API_URL || 'https://chontakcha-web.vercel.app').replace(/\/$/, '')
 
 export type Api = { [K in keyof ServerApi]: Json<ServerApi[K]> }
 /** Rasm manzili: '/sample/a.jpg' → 'https://…/sample/a.jpg' */
