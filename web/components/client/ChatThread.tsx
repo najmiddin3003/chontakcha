@@ -32,6 +32,7 @@ export function ChatThread({ convId, role, initial, blocked }: { convId: string;
   const [sending, setSending] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const lastId = useRef(initial.length ? initial[initial.length - 1].id : 0)
+  const [seen] = useState(initial.length ? initial[initial.length - 1].id : 0)
   const mine = (m: M) => (role === 'seller' ? m.from_seller : !m.from_seller)
 
   const scrollDown = useCallback((smooth = false) => {
@@ -117,7 +118,7 @@ export function ChatThread({ convId, role, initial, blocked }: { convId: string;
           return (
             <div key={m.id} style={{ display: 'contents' }}>
               {sep && <div className="msg-day">{dayLabel(k)}</div>}
-              <div className={`msg ${mine(m) ? 'out' : 'in'}${m.pending ? ' pending' : ''}`}>
+              <div className={`msg ${mine(m) ? 'out' : 'in'}${m.pending ? ' pending' : ''}${m.pending || (!mine(m) && m.id > seen) ? ' fresh' : ''}`}>
                 {m.body}
                 <div className="t">
                   {hm(m.created_at)}

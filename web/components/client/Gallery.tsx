@@ -34,7 +34,7 @@ export function Gallery({ photos, alt, badges }: { photos: string[]; alt: string
           }}
         >
           {photos.map((p, k) => (
-            <img key={p + k} src={p} alt={k === 0 ? alt : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
+            <img key={p + k} src={p} alt={k === 0 ? alt : ''} loading={k === 0 ? 'eager' : 'lazy'} decoding={k === 0 ? 'sync' : 'async'} />
           ))}
         </div>
         {badges && <div className="tl">{badges}</div>}

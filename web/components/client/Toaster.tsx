@@ -6,13 +6,19 @@ export function toast(message: string) {
 }
 
 export function Toaster() {
-  const [msg, setMsg] = useState<string | null>(null)
+  const [msg, setMsg] = useState<{ text: string; n: number } | null>(null)
+  const [out, setOut] = useState(false)
   useEffect(() => {
     let t: ReturnType<typeof setTimeout> | undefined
+    let n = 0
     const on = (e: Event) => {
-      setMsg(String((e as CustomEvent).detail || ''))
+      setMsg({ text: String((e as CustomEvent).detail || ''), n: ++n })
+      setOut(false)
       if (t) clearTimeout(t)
-      t = setTimeout(() => setMsg(null), 2600)
+      t = setTimeout(() => {
+        setOut(true)
+        t = setTimeout(() => setMsg(null), 200)
+      }, 2600)
     }
     window.addEventListener('ch-toast', on)
     return () => {
@@ -22,8 +28,8 @@ export function Toaster() {
   }, [])
   if (!msg) return null
   return (
-    <div className="toast" role="status" aria-live="polite">
-      {msg}
+    <div key={msg.n} className={`toast${out ? ' out' : ''}`} role="status" aria-live="polite">
+      {msg.text}
     </div>
   )
 }

@@ -21,15 +21,24 @@ export function Intro({ current, overlay, next = '/' }: { current: string; overl
   const [busy, setBusy] = useState(false)
   const [pending, start] = useTransition()
   const [hidden, setHidden] = useState(false)
+  const [out, setOut] = useState(false)
   const router = useRouter()
   if (hidden) return null
 
-  const done = () =>
+  const done = () => {
+    if (overlay) setOut(true)
     start(async () => {
-      await finishIntro(area)
+      try {
+        // Amal sahifani yangilab, oynani darhol olib tashlaydi — avval chiqish harakati tugasin.
+        if (overlay) await new Promise((r) => setTimeout(r, 320))
+        await finishIntro(area)
+      } catch {
+        return setOut(false)
+      }
       if (overlay) setHidden(true)
       else router.push(next)
     })
+  }
 
   const body = (
     <div className="intro">
@@ -96,5 +105,5 @@ export function Intro({ current, overlay, next = '/' }: { current: string; overl
   )
 
   if (!overlay) return body
-  return <div className="intro-overlay">{body}</div>
+  return <div className={`intro-overlay${out ? ' out' : ''}`}>{body}</div>
 }

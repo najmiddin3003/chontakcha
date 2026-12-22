@@ -1,0 +1,144 @@
+/* ——— Harakat ———
+   Faqat transform, opacity va clip-path animatsiya qilinadi: ular arzon telefonda ham silliq yuradi.
+   Hammasi `no-preference` ichida — telefonda “animatsiyani kamaytirish” yoqilgan bo‘lsa, sayt harakatsiz ishlaydi. */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Havola bosilganda, server javobi kelguncha tepada yuradigan ingichka chiziq */
+.navbar-load { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 120; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.navbar-load i { display: block; height: 100%; background: #fff; box-shadow: 0 0 8px rgba(77, 201, 230, 0.9); transform: scaleX(0); transform-origin: left; }
+.navbar-load.on { opacity: 1; }
+.navbar-load.on i { transform: scaleX(0.9); transition: transform 8s cubic-bezier(0.05, 0.7, 0.1, 1); }
+.navbar-load.end i { transform: scaleX(1); transition: transform 0.2s ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .toast, .drawer { animation: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ——— Sahifadan sahifaga o‘tish ———
+     Eski sahifa joyida turadi, yangisi uning ustiga ko‘tarilib chiqadi. Ikkalasi birga xiralashsa, orqadagi ko‘k fon yaltirab ketadi. */
+  ::view-transition { pointer-events: none; }
+  ::view-transition-old(.page) { animation: vt-hold 0.32s both; }
+  ::view-transition-new(.page) { animation: vt-in 0.32s var(--ease) both; }
+  @keyframes vt-hold { from, to { opacity: 1; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes vt-fade { from { opacity: 0; } }
+  @keyframes vt-down { from { transform: translateY(100%); } }
+
+  /* Tepa va pastki qismlar joyida turadi — faqat sahifa mazmuni harakatlanadi */
+  .dhead { view-transition-name: dhead; }
+  .app:not(.map-page) > .mtop { view-transition-name: mtop; }
+  .bnav { view-transition-name: bnav; }
+  .actionbar, .composer { view-transition-name: bbar; }
+  ::view-transition-group(dhead), ::view-transition-group(mtop), ::view-transition-group(bnav), ::view-transition-group(bbar) { animation: none; z-index: 10; }
+  ::view-transition-old(dhead), ::view-transition-old(mtop) { display: none; }
+  ::view-transition-new(dhead) { animation: none; }
+  ::view-transition-new(mtop) { animation: vt-fade 0.25s ease-out both; }
+  ::view-transition-old(bnav), ::view-transition-old(bbar) { display: none; }
+  ::view-transition-new(bnav), ::view-transition-new(bbar) { animation: none; }
+  ::view-transition-old(bnav):only-child, ::view-transition-old(bbar):only-child { display: block; animation: vt-down 0.24s ease-in reverse both; }
+  ::view-transition-new(bnav):only-child, ::view-transition-new(bbar):only-child { animation: vt-down 0.32s var(--ease) both; }
+
+  /* Kartochkadagi rasm e’lon sahifasidagi katta rasmga aylanadi (nom client/Motion.tsx’da beriladi) */
+  .gallery { view-transition-name: hero-photo; }
+  ::view-transition-group(hero-photo) { animation-duration: 0.38s; animation-timing-function: var(--ease); z-index: 5; }
+  ::view-transition-old(hero-photo), ::view-transition-new(hero-photo) { animation-duration: 0.22s; height: 100%; object-fit: cover; border-radius: 18px; }
+  ::view-transition-old(hero-photo):only-child { animation: vt-fade 0.16s ease-out reverse both; }
+  ::view-transition-new(hero-photo):only-child { animation: vt-in 0.32s var(--ease) both; }
+
+  /* ——— Ro‘yxatlar: aylantirganda kartochkalar mayin ko‘tariladi (JS’siz, brauzerning o‘zi yuritadi) ——— */
+  @supports (animation-timeline: view()) {
+    .pgrid > .pc, .rc, .promo, .review, .cat {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes reveal { from { opacity: 0.2; transform: translateY(22px); } }
+  }
+
+  /* ——— Bosish va ustiga olib borish ——— */
+  .btn { transition: transform 0.25s var(--ease), opacity 0.15s, box-shadow 0.25s; }
+  .btn:active { transform: scale(0.965); transition-duration: 0.06s; }
+  .chip, .cbtn, .favbtn, .logo-tile, .area-pill, .slot, .day, .quick button, .composer .send, .bactions a, .bactions button, .cat .ci, .pc .ph, .rc, .bc, .map-card, .bnav a, .addph, .radio-card, .menu-pop button, .seg > * {
+    transition: scale 0.3s var(--ease), background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.25s;
+  }
+  .chip:active, .slot:active, .day:active, .quick button:active, .bactions a:active, .bactions button:active, .addph:active { scale: 0.95; transition-duration: 0.06s; }
+  .cbtn:active, .favbtn:active, .composer .send:active, .logo-tile:active, .bnav a:active { scale: 0.88; transition-duration: 0.06s; }
+  .rc:has(> a:active), .bc:active, .map-card:active, .pc:has(> a:active) .ph, .cat:active .ci, .area-pill:active { scale: 0.975; transition-duration: 0.06s; }
+  .row { transition: background-color 0.2s; }
+  a.row:active, button.row:active, a.conv:active, a.notif:active, a.offer:active { background-color: var(--tint); }
+
+  @media (hover: hover) {
+    .pc .ph img, .cat .ci img, .rc .ph img { transition: scale 0.6s var(--ease); }
+    .pc:hover .ph img, .cat:hover .ci img, .rc:hover .ph img { scale: 1.05; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: scale(0.965); }
+    .rc:hover, .bc:hover { box-shadow: var(--shadow); border-color: var(--line3); }
+    .chip:not(.on):hover { border-color: var(--mid); }
+    .favbtn:hover { scale: 1.08; }
+  }
+
+  /* ——— Holat o‘zgarganda ——— */
+  .favbtn.pop .ic { animation: heart 0.45s var(--spring); }
+  @keyframes heart { 0% { scale: 0.5; } 55% { scale: 1.25; } }
+  .badge-n, .badge-dot { animation: pop 0.35s var(--spring) backwards; }
+  @keyframes pop { from { scale: 0; } }
+  .tabs .on::after { animation: tabline 0.32s var(--ease) backwards; }
+  @keyframes tabline { from { transform: scaleX(0.2); opacity: 0; } }
+  .menu-pop { transform-origin: top right; animation: menu 0.2s var(--ease) backwards; }
+  @keyframes menu { from { opacity: 0; transform: scale(0.9) translateY(-6px); } }
+  .pin.sel { animation: pinsel 0.3s var(--spring) backwards; }
+  @keyframes pinsel { from { scale: 0.8; } }
+  .progress i { transition: background-color 0.35s; }
+
+  /* ——— Pastdan chiqadigan oyna va xabarcha ——— */
+  .drawer-bg { animation: vt-fade 0.25s ease-out both; }
+  .drawer { animation: vt-down 0.36s var(--ease) both; }
+  .drawer.out { animation: sheet-out 0.2s ease-in both; }
+  .drawer-bg.out { animation: vt-fade 0.2s ease-in reverse both; }
+  @keyframes sheet-out { to { transform: translateY(100%); } }
+  .toast { animation: toast-in 0.35s var(--spring) both; }
+  .toast.out { animation: toast-out 0.2s ease-in both; }
+  @keyframes toast-in { from { opacity: 0; translate: 0 24px; scale: 0.94; } }
+  @keyframes toast-out { to { opacity: 0; translate: 0 16px; } }
+  .intro-overlay { transition: opacity 0.3s, translate 0.4s var(--ease); }
+  .intro-overlay.out { opacity: 0; translate: 0 -24px; pointer-events: none; }
+  .intro-grid .t { animation: tile 0.5s var(--ease) backwards; }
+  .intro-grid .t:nth-child(2) { animation-delay: 0.05s; } .intro-grid .t:nth-child(3) { animation-delay: 0.1s; }
+  .intro-grid .t:nth-child(4) { animation-delay: 0.15s; } .intro-grid .t:nth-child(5) { animation-delay: 0.2s; } .intro-grid .t:nth-child(6) { animation-delay: 0.25s; }
+  @keyframes tile { from { opacity: 0; transform: translateY(16px) scale(0.92); } }
+
+  /* ——— Chat ——— */
+  .msg.fresh { animation: bubble 0.3s var(--ease) backwards; transform-origin: bottom left; }
+  .msg.out.fresh { transform-origin: bottom right; }
+  .msg.out { transition: opacity 0.25s; }
+  @keyframes bubble { from { opacity: 0; transform: translateY(12px) scale(0.92); } }
+
+  /* ——— Raqamlar va natija ——— */
+  .rsum .bar i b { transform-origin: left; animation: growx 0.7s var(--ease) 0.15s backwards; }
+  @keyframes growx { from { transform: scaleX(0); } }
+  .chart .col i { transform-origin: bottom; animation: growy 0.6s var(--ease) 0.1s backwards; }
+  @keyframes growy { from { transform: scaleY(0); } }
+  .cmp .line i { animation: pop 0.4s var(--spring) 0.2s backwards; }
+  .bigcheck { animation: pop 0.5s var(--spring) 0.1s backwards; }
+  .bigcheck div { animation: pop 0.5s var(--spring) 0.25s backwards; }
+  .bigcheck .ic { animation: draw 0.4s ease-out 0.5s backwards; }
+  @keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+  /* Yordam sahifasidagi savollar silliq ochiladi */
+  .prose details { interpolate-size: allow-keywords; }
+  .prose details::details-content { height: 0; overflow: clip; opacity: 0; transition: height 0.3s var(--ease), opacity 0.25s, content-visibility 0.3s allow-discrete; }
+  .prose details[open]::details-content { height: auto; opacity: 1; }
+}
+
+/* Kompyuterda oyna o‘ng yondan chiqadi */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .drawer { animation-name: drawer-in; }
+  .drawer.out { animation-name: drawer-out; }
+  @keyframes drawer-in { from { opacity: 0; translate: 48px; } }
+  @keyframes drawer-out { to { opacity: 0; translate: 32px; } }
+}

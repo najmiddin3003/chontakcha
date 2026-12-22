@@ -7,13 +7,14 @@ import { toast } from './Toaster'
 
 export function FavButton({ id, on, authed, large, disabledReason }: { id: string; on: boolean; authed: boolean; large?: boolean; disabledReason?: string }) {
   const [fav, setFav] = useState(on)
+  const [pop, setPop] = useState(false)
   const [, start] = useTransition()
   const router = useRouter()
   const path = usePathname()
   return (
     <button
       type="button"
-      className={`favbtn${fav ? ' on' : ''}${large ? ' lg' : ''}`}
+      className={`favbtn${fav ? ' on' : ''}${fav && pop ? ' pop' : ''}${large ? ' lg' : ''}`}
       aria-label={fav ? 'Saqlanganlardan olib tashlash' : 'Saqlash'}
       aria-pressed={fav}
       onClick={(e) => {
@@ -26,6 +27,7 @@ export function FavButton({ id, on, authed, large, disabledReason }: { id: strin
         }
         const next = !fav
         setFav(next)
+        setPop(true)
         start(async () => {
           const r = await toggleFavorite(id, next)
           if (!r.ok) {

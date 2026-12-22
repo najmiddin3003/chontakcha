@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+import './motion.css'
 import { hasDatabase } from '@/lib/db'
 import { appUrl } from '@/lib/url'
+import { Motion } from '@/components/client/Motion'
 import { NavTracker } from '@/components/client/NavTracker'
 import { Toaster } from '@/components/client/Toaster'
 
@@ -58,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {hasDatabase() ? children : <SetupNotice />}
         <NavTracker />
+        <Motion />
         <Toaster />
       </body>
     </html>

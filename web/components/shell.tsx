@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Form from 'next/form'
-import { cache } from 'react'
+import { cache, ViewTransition } from 'react'
 import { countsFor } from '@/lib/queries'
 import { getViewer } from '@/lib/session'
 import { CATEGORIES } from '@/lib/categories'
@@ -39,58 +39,60 @@ export async function Shell({
   const v = await getViewer()
   const counts = v.user ? await getCounts(v.user.id) : null
   return (
-    <div className={`app${appClass ? ' ' + appClass : ''}`}>
-      <header className="dhead">
-        <div className="in">
-          <Link href="/" className="dlogo" aria-label="Cho‘ntakcha — bosh sahifa">
-            <img src="/brand/logo_word.webp" alt="Cho‘ntakcha" width={163} height={25} />
-          </Link>
-          <AreaPicker current={v.areaId} label={v.areaLabel} />
-          <Form action="/qidiruv" className="dsearch" role="search">
-            <Icon name="search" />
-            <input name="q" defaultValue={q} placeholder="Telefon, pomidor, avtomoyka…" aria-label="Qidiruv" autoComplete="off" />
-            <button type="submit">Qidirish</button>
-          </Form>
-          <Link href="/saqlanganlar" className="cbtn" aria-label="Saqlanganlar" title="Saqlanganlar">
-            <Icon name="heart" />
-          </Link>
-          <Link href="/xabarlar" className="cbtn" aria-label="Xabarlar" title="Xabarlar">
-            <Icon name="chat" />
-            {counts && counts.msgs > 0 && <span className="badge-n">{counts.msgs > 99 ? '99+' : counts.msgs}</span>}
-          </Link>
-          <Link href="/bildirishnomalar" className="cbtn" aria-label="Bildirishnomalar" title="Bildirishnomalar">
-            <Icon name="bell" />
-            {counts && counts.notifs > 0 && <span className="badge-n">{counts.notifs > 99 ? '99+' : counts.notifs}</span>}
-          </Link>
-          {counts?.bizId ? (
-            <Link href="/biznes" className="btn btn-white">
-              <Icon name="dash" /> Biznes paneli
+    <ViewTransition enter="page" exit="page" default="none">
+      <div className={`app${appClass ? ' ' + appClass : ''}`}>
+        <header className="dhead">
+          <div className="in">
+            <Link href="/" className="dlogo" aria-label="Cho‘ntakcha — bosh sahifa">
+              <img src="/brand/logo_word.webp" alt="Cho‘ntakcha" width={163} height={25} />
             </Link>
-          ) : (
-            <Link href="/biznes/elon/yangi" className="btn btn-white">
-              <Icon name="plus" /> E’lon berish
+            <AreaPicker current={v.areaId} label={v.areaLabel} />
+            <Form action="/qidiruv" className="dsearch" role="search">
+              <Icon name="search" />
+              <input name="q" defaultValue={q} placeholder="Telefon, pomidor, avtomoyka…" aria-label="Qidiruv" autoComplete="off" />
+              <button type="submit">Qidirish</button>
+            </Form>
+            <Link href="/saqlanganlar" className="cbtn" aria-label="Saqlanganlar" title="Saqlanganlar">
+              <Icon name="heart" />
             </Link>
-          )}
-          {v.user ? (
-            <Link href="/profil" className="me" aria-label="Profil" title={v.user.name || 'Profil'}>
-              {(v.user.name || 'P').trim().slice(0, 1).toUpperCase()}
+            <Link href="/xabarlar" className="cbtn" aria-label="Xabarlar" title="Xabarlar">
+              <Icon name="chat" />
+              {counts && counts.msgs > 0 && <span className="badge-n">{counts.msgs > 99 ? '99+' : counts.msgs}</span>}
             </Link>
-          ) : (
-            <Link href="/kirish" className="btn btn-white">
-              Kirish
+            <Link href="/bildirishnomalar" className="cbtn" aria-label="Bildirishnomalar" title="Bildirishnomalar">
+              <Icon name="bell" />
+              {counts && counts.notifs > 0 && <span className="badge-n">{counts.notifs > 99 ? '99+' : counts.notifs}</span>}
             </Link>
-          )}
-        </div>
-      </header>
-      {top && <div className="mtop only-m">{top}</div>}
-      <main className={`sheet ${sheet}`}>
-        {cats && <DesktopCats />}
-        {children}
-        {footer && <DesktopFooter />}
-      </main>
-      {after}
-      {nav && <BottomNav kind={nav} active={active} counts={counts} />}
-    </div>
+            {counts?.bizId ? (
+              <Link href="/biznes" className="btn btn-white">
+                <Icon name="dash" /> Biznes paneli
+              </Link>
+            ) : (
+              <Link href="/biznes/elon/yangi" className="btn btn-white">
+                <Icon name="plus" /> E’lon berish
+              </Link>
+            )}
+            {v.user ? (
+              <Link href="/profil" className="me" aria-label="Profil" title={v.user.name || 'Profil'}>
+                {(v.user.name || 'P').trim().slice(0, 1).toUpperCase()}
+              </Link>
+            ) : (
+              <Link href="/kirish" className="btn btn-white">
+                Kirish
+              </Link>
+            )}
+          </div>
+        </header>
+        {top && <div className="mtop only-m">{top}</div>}
+        <main className={`sheet ${sheet}`}>
+          {cats && <DesktopCats />}
+          {children}
+          {footer && <DesktopFooter />}
+        </main>
+        {after}
+        {nav && <BottomNav kind={nav} active={active} counts={counts} />}
+      </div>
+    </ViewTransition>
   )
 }
 
