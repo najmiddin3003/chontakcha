@@ -2,12 +2,13 @@ import { Image, type ImageProps } from 'expo-image'
 import { LinearGradient } from 'expo-linear-gradient'
 import { router, type Href } from 'expo-router'
 import { memo, useMemo, type ReactNode } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Animated, Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native'
 import { SvgXml } from 'react-native-svg'
 import { ICONS, type IconName } from '@shared/icons'
 import { initials, money, ratingText } from '@shared/format'
 import { src as abs } from '@/lib/api'
 import { C, FONT, type Weight } from '@/lib/theme'
+import { isCalm, useAnim } from './motion'
 
 export type { IconName }
 export type Tone = '' | 'tint' | 'green' | 'red' | 'amber'
@@ -61,8 +62,21 @@ export function Grad({ style, children, colors = [C.g1, C.g2] }: { style?: Style
 
 export const nav = (href: string) => () => router.push(href as Href)
 
+const APressable = Animated.createAnimatedComponent(Pressable)
+/** Bosilganda biroz kichrayib, qo‘yib yuborilganda prujinadek qaytadi. */
 export function Press({ href, onPress, style, ...p }: Omit<PressableProps, 'style'> & { href?: string; style?: StyleProp<ViewStyle> }) {
-  return <Pressable accessibilityRole={href ? 'link' : 'button'} onPress={href ? nav(href) : onPress} {...p} style={({ pressed }) => [style, pressed && { opacity: 0.7 }]} />
+  const v = useAnim()
+  const go = (toValue: number) => Animated.spring(v, { toValue, speed: toValue ? 60 : 18, bounciness: toValue ? 0 : 9, useNativeDriver: true }).start()
+  return (
+    <APressable
+      accessibilityRole={href ? 'link' : 'button'}
+      onPress={href ? nav(href) : onPress}
+      onPressIn={() => go(1)}
+      onPressOut={() => go(0)}
+      {...p}
+      style={[style, { opacity: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.85], extrapolate: 'clamp' }) }, !isCalm() && { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, 0.965] }) }] }]}
+    />
+  )
 }
 
 export function Pic({ uri, style, ...p }: Omit<ImageProps, 'source'> & { uri: string | null | undefined }) {

@@ -12,6 +12,7 @@ import { C, FONT, MAX_W } from '@/lib/theme'
 import { Avatar, Grad, Icon, List, Muted, Note, Pic, Press, Row, T } from '@/ui/core'
 import { kbProps, Sheet, useBottomInset } from '@/ui/form'
 import { ChatReport } from '@/ui/parts'
+import { Rise } from '@/ui/motion'
 import { CBtn, Gate, LoginNeeded, Screen, TopBack } from '@/ui/screen'
 import { toast } from '@/ui/toast'
 
@@ -171,8 +172,9 @@ function Chat({ id, d, reload }: { id: string; d: Api['chat']; reload: () => Pro
             const day = tkDate(m.created_at)
             const older = msgs[index + 1]
             const c = mine ? '#fff' : C.ink
+            const Box = m.pending ? Rise : View
             return (
-              <View>
+              <Box>
                 {(!older || tkDate(older.created_at) !== day) && (
                   <View style={{ alignSelf: 'center', backgroundColor: C.grey, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3, marginTop: 6, marginBottom: 10 }}>
                     <T s={12} w={700} c={C.muted}>
@@ -191,7 +193,7 @@ function Chat({ id, d, reload }: { id: string; d: Api['chat']; reload: () => Pro
                     {mine && <Icon name={m.pending ? 'clock' : 'checks'} size={14} color={c} />}
                   </View>
                 </View>
-              </View>
+              </Box>
             )
           }}
         />

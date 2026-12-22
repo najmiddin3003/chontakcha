@@ -1,9 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
+import { Animated, Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { money } from '@shared/format'
 import { C, FONT, isIOS, MAX_W } from '@/lib/theme'
 import { Grad, H2, Icon, List, Muted, Press, T, type IconName } from './core'
+import { to, useAnim } from './motion'
 
 export const Label = ({ children, opt, first }: { children: ReactNode; opt?: string; first?: boolean }) => (
   <T s={13} w={700} c={C.ink2} style={{ marginTop: first ? 0 : 16, marginBottom: 8 }}>
@@ -67,11 +68,17 @@ export function SwitchRow({ on, onChange, label, sub, s = 15.5 }: { on: boolean;
 /** Pastdan chiqadigan oyna (saytdagi Drawer). */
 export function Sheet({ open, title, onClose, children, footer }: { open: boolean; title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const { bottom } = useSafeAreaInsets()
+  const y = useAnim()
+  // Qorong‘i fon joyida paydo bo‘ladi, oynaning o‘zi pastdan ko‘tariladi.
+  useEffect(() => {
+    if (open) y.setValue(0)
+    to(y, open ? 1 : 0, open ? 380 : 180).start()
+  }, [open, y])
   return (
-    <Modal visible={open} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+    <Modal visible={open} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable accessibilityLabel="Yopish" onPress={onClose} style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(14,20,51,0.45)' }]} />
-        <View accessibilityViewIsModal style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', width: '100%', maxWidth: MAX_W, alignSelf: 'center' }}>
+        <Animated.View accessibilityViewIsModal style={{ backgroundColor: '#fff', borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: '90%', width: '100%', maxWidth: MAX_W, alignSelf: 'center', transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
           <View style={{ width: 44, height: 5, borderRadius: 3, backgroundColor: C.line3, alignSelf: 'center', marginTop: 8 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 10, paddingBottom: 8 }}>
             <H2 grow>{title}</H2>
@@ -83,7 +90,7 @@ export function Sheet({ open, title, onClose, children, footer }: { open: boolea
             {children}
           </ScrollView>
           {footer ? <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12 + bottom, borderTopWidth: 1, borderTopColor: C.line }}>{footer}</View> : null}
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   )

@@ -1,9 +1,11 @@
 import * as Updates from 'expo-updates'
 import { useEffect, useRef, useState } from 'react'
-import { Animated, AppState, View } from 'react-native'
+import { AppState, Animated, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { useStore } from '@/lib/store'
 import { C, NAV_H, shadowLg } from '@/lib/theme'
 import { Btn, T } from './core'
+import { to, useAnim } from './motion'
 
 const EVERY = 10 * 60_000
 
@@ -15,9 +17,10 @@ export function UpdateBar() {
   const { isUpdatePending } = Updates.useUpdates()
   const [hidden, setHidden] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [y] = useState(() => new Animated.Value(0))
+  const y = useAnim()
   const last = useRef(0)
   const { bottom } = useSafeAreaInsets()
+  const { seenIntro } = useStore()
 
   useEffect(() => {
     if (!Updates.isEnabled) return
@@ -32,9 +35,9 @@ export function UpdateBar() {
     return () => sub.remove()
   }, [])
 
-  const show = isUpdatePending && !hidden
+  const show = isUpdatePending && seenIntro && !hidden // tanishtiruvda “Boshlash” tugmasini to‘smasin
   useEffect(() => {
-    if (show) Animated.spring(y, { toValue: 1, useNativeDriver: true, bounciness: 6 }).start()
+    if (show) to(y, 1, 420).start()
   }, [show, y])
   if (!show) return null
   return (

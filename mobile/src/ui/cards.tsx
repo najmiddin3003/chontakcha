@@ -1,12 +1,13 @@
 import { usePathname } from 'expo-router'
 import { useState } from 'react'
-import { ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Animated, ScrollView, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native'
 import { ago, km, money, shortName } from '@shared/format'
 import type { BizCard, Card as CardT, Json, Review } from '@shared/types'
 import { needLogin } from '@/lib/actions'
 import { post } from '@/lib/api'
 import { C, MAX_W } from '@/lib/theme'
 import { Avatar, Icon, LinkBtn, Muted, OpenTag, Pic, Press, Price, Rating, Stars, T, Tag } from './core'
+import { isCalm, Rise, useAnim } from './motion'
 import { toast } from './toast'
 
 export type Item = Json<CardT>
@@ -18,6 +19,7 @@ export function Fav({ id, on, large, flat }: { id: string; on: boolean; large?: 
   const path = usePathname()
   const fav = own && own.base === on ? own.on : on
   const d = large ? 44 : flat ? 32 : 36
+  const pop = useAnim(1)
   return (
     <Press
       accessibilityLabel={fav ? 'Saqlanganlardan olib tashlash' : 'Saqlash'}
@@ -27,6 +29,10 @@ export function Fav({ id, on, large, flat }: { id: string; on: boolean; large?: 
       onPress={async () => {
         if (needLogin(path)) return
         setOwn({ on: !fav, base: on })
+        if (!fav && !isCalm()) {
+          pop.setValue(0.5)
+          Animated.spring(pop, { toValue: 1, speed: 14, bounciness: 18, useNativeDriver: true }).start()
+        }
         const r = await post('favorite', { id, on: !fav })
         if (!r.ok) {
           setOwn({ on: fav, base: on })
@@ -34,7 +40,9 @@ export function Fav({ id, on, large, flat }: { id: string; on: boolean; large?: 
         } else if (!fav) toast('Saqlanganlarga qo‘shildi')
       }}
     >
-      <Icon name="heart" size={19} color={fav ? '#e5484d' : C.ink} fill={fav ? '#e5484d' : 'none'} />
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Icon name="heart" size={19} color={fav ? '#e5484d' : C.ink} fill={fav ? '#e5484d' : 'none'} />
+      </Animated.View>
     </Press>
   )
 }
@@ -94,8 +102,10 @@ export function Grid({ items }: { items: Item[] }) {
   const w = (Math.min(width, MAX_W) - 32 - 12 * (cols - 1)) / cols
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 12, rowGap: 16 }}>
-      {items.map((c) => (
-        <ProductCard key={c.id} c={c} style={{ width: Math.floor(w) }} />
+      {items.map((c, i) => (
+        <Rise key={c.id} i={i} style={{ width: Math.floor(w) }}>
+          <ProductCard c={c} />
+        </Rise>
       ))}
     </View>
   )
@@ -104,8 +114,10 @@ export function Grid({ items }: { items: Item[] }) {
 export function HScroll({ items, group }: { items: Item[]; group?: boolean }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }} snapToInterval={176} decelerationRate="fast">
-      {items.map((c) => (
-        <ProductCard key={c.id} c={c} group={group} style={{ width: 164 }} />
+      {items.map((c, i) => (
+        <Rise key={c.id} i={i} style={{ width: 164 }}>
+          <ProductCard c={c} group={group} />
+        </Rise>
       ))}
     </ScrollView>
   )
@@ -113,7 +125,7 @@ export function HScroll({ items, group }: { items: Item[]; group?: boolean }) {
 
 export function RowCard({ c }: { c: Item }) {
   return (
-    <View style={{ marginBottom: 10 }}>
+    <Rise style={{ marginBottom: 10 }}>
       <Press href={`/e/${c.id}`} style={{ flexDirection: 'row', gap: 14, backgroundColor: '#fff', borderWidth: 1, borderColor: C.line, borderRadius: 18, padding: 12 }}>
         <View style={{ width: 104, height: 104, borderRadius: 14, overflow: 'hidden', backgroundColor: C.grey }}>
           <Pic uri={c.photo} style={{ width: 104, height: 104 }} />
@@ -143,7 +155,7 @@ export function RowCard({ c }: { c: Item }) {
       <View style={{ position: 'absolute', right: 10, top: 10 }}>
         <Fav id={c.id} on={c.fav} flat />
       </View>
-    </View>
+    </Rise>
   )
 }
 

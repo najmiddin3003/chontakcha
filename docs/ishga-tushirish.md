@@ -21,6 +21,8 @@ Kunlik ish 6 oydan eski suhbatlarni o‘chiradi.
 
 `uz.chontakcha.app` nomini birinchi yuklashdan keyin o‘zgartirib bo‘lmaydi — boshqa nom kerak bo‘lsa, oldin `mobile/app.json` da almashtiring.
 
+Ilova bir marta o‘rnatiladi, keyin GitHub’ga tushgan har o‘zgarish bilan o‘zi yangilanadi. Qachon yangi APK kerakligi: `mobile/README.md`, “O‘zi yangilanishi”.
+
 ## 3. Do‘kon talablari bo‘yicha tayyor joylar
 
 - Hisobni ilova ichida o‘chirish: Profil → Sozlamalar.
