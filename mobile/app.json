@@ -1,0 +1,133 @@
+{
+  "expo": {
+    "name": "Cho‘ntakcha",
+    "slug": "chontakcha",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "chontakcha",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F6FF",
+    "primaryColor": "#376ACA",
+    "description": "Yaqin do‘konlar narxlarini solishtiring.",
+    "ios": {
+      "bundleIdentifier": "uz.chontakcha.app",
+      "supportsTablet": true,
+      "usesAppleSignIn": true,
+      "associatedDomains": [
+        "applinks:chontakcham.vercel.app"
+      ],
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "uz",
+        "CFBundleAllowMixedLocalizations": true,
+        "ITSAppUsesNonExemptEncryption": false,
+        "LSApplicationQueriesSchemes": [
+          "tg",
+          "yandexmaps"
+        ]
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": [
+              "CA92.1"
+            ]
+          }
+        ]
+      }
+    },
+    "android": {
+      "package": "uz.chontakcha.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#376ACA",
+        "foregroundImage": "./assets/adaptive-foreground.png",
+        "backgroundImage": "./assets/adaptive-background.png",
+        "monochromeImage": "./assets/adaptive-monochrome.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "chontakcham.vercel.app",
+              "pathPrefix": "/e/"
+            },
+            {
+              "scheme": "https",
+              "host": "chontakcham.vercel.app",
+              "pathPrefix": "/b/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ]
+    },
+    "web": {
+      "output": "single",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-image",
+      "expo-apple-authentication",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Eng yaqin do‘konlarni va ulargacha masofani ko‘rsatish uchun joylashuvingiz kerak."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "E’lon, biznes yoki izohga rasm qo‘shish uchun galereyaga ruxsat kerak.",
+          "cameraPermission": "E’lon, biznes yoki izoh uchun suratga olish uchun kameraga ruxsat kerak.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#376ACA"
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 150,
+          "backgroundColor": "#376ACA"
+        }
+      ],
+      "@maplibre/maplibre-react-native"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}

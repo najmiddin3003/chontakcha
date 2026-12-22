@@ -185,3 +185,12 @@ export function parseMoney(s: unknown): number {
 export function ratingText(r: number | null | undefined): string {
   return (Math.round((Number(r) || 0) * 10) / 10).toFixed(1).replace('.', ',')
 }
+
+export function hourLabel(h: number): string {
+  return `${pad2(h % 24)}:00`
+}
+
+/** 14, 2 → '14:00–16:00' */
+export function rangeLabel(start: number, hours: number): string {
+  return `${hourLabel(start)}–${hourLabel(start + hours)}`
+}

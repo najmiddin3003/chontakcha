@@ -1,5 +1,5 @@
 import { one, q, tx } from './db'
-import { addDays, dayLong, dayWord, money, pad2, tk, tkDate } from './format'
+import { addDays, dayLong, dayWord, money, rangeLabel, tk, tkDate } from './format'
 import { newId } from './ids'
 import { notify } from './notify'
 import { businessVisible } from './listings'
@@ -12,14 +12,6 @@ export function cfgOf(raw: unknown): BookingCfg {
   const end = Math.min(24, Math.max(start + 1, Number(c.end ?? 21)))
   const rooms = Array.isArray(c.rooms) ? c.rooms.map((r) => String(r).slice(0, 40)).filter(Boolean).slice(0, 8) : []
   return { start, end, rooms }
-}
-
-export function hourLabel(h: number) {
-  return `${pad2(h % 24)}:00`
-}
-
-export function rangeLabel(start: number, hours: number) {
-  return `${hourLabel(start)}–${hourLabel(start + hours)}`
 }
 
 /** Band qilingan soatlar: { [room]: Set<hour> } */

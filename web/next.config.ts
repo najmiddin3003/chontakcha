@@ -28,6 +28,12 @@ const nextConfig: NextConfig = {
   htmlLimitedBots:
     /TelegramBot|Twitterbot|facebookexternalhit|facebookcatalog|WhatsApp|Slackbot|Discordbot|LinkedInBot|Googlebot|Google-InspectionTool|bingbot|YandexBot|YandexImages|vkShare|SkypeUriPreview|Applebot/i,
   images: { unoptimized: true },
+  async rewrites() {
+    return [
+      { source: '/.well-known/apple-app-site-association', destination: '/api/links/ios' },
+      { source: '/.well-known/assetlinks.json', destination: '/api/links/android' },
+    ]
+  },
   async headers() {
     return [
       {

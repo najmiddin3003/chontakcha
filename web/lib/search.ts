@@ -73,3 +73,18 @@ export const SORT_LABEL: Record<SearchState['saralash'], string> = {
   yangi: 'Eng yangi',
   reyting: 'Reyting',
 }
+
+/** Natijalar ichida bir nechta do‘konda bor mahsulot — narxlar solishtiruvi uchun. */
+export function compareGroup<T extends { gcount: number; norm_title: string; unit: string; price: number; title: string }>(list: T[]): { items: T[]; title: string } | null {
+  const by = new Map<string, T[]>()
+  for (const c of list) {
+    if (c.gcount < 2) continue
+    const k = c.norm_title + '|' + c.unit
+    by.set(k, [...(by.get(k) || []), c])
+  }
+  let best: T[] | null = null
+  for (const arr of by.values()) if (arr.length >= 2 && (!best || arr.length > best.length)) best = arr
+  if (!best) return null
+  const items = [...best].sort((a, b) => a.price - b.price)
+  return { items, title: items[0].title }
+}

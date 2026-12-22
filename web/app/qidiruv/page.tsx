@@ -4,7 +4,7 @@ import { cards, bizCards, type Card } from '@/lib/listings'
 import { getViewer } from '@/lib/session'
 import { categoryById } from '@/lib/categories'
 import { money } from '@/lib/format'
-import { parseSearch, searchHref, SORT_LABEL, type SearchParams, type SearchState } from '@/lib/search'
+import { compareGroup, parseSearch, searchHref, SORT_LABEL, type SearchParams, type SearchState } from '@/lib/search'
 import { Shell } from '@/components/shell'
 import { Icon } from '@/components/Icon'
 import { Crumbs, Empty } from '@/components/ui'
@@ -18,20 +18,6 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const s = parseSearch(await searchParams)
   const cat = s.k ? categoryById(s.k).name : ''
   return { title: s.q ? `“${s.q}” — qidiruv` : cat || 'Qidiruv', robots: { index: false } }
-}
-
-function compareGroup(list: Card[]): { items: Card[]; title: string } | null {
-  const by = new Map<string, Card[]>()
-  for (const c of list) {
-    if (c.gcount < 2) continue
-    const k = c.norm_title + '|' + c.unit
-    by.set(k, [...(by.get(k) || []), c])
-  }
-  let best: Card[] | null = null
-  for (const arr of by.values()) if (arr.length >= 2 && (!best || arr.length > best.length)) best = arr
-  if (!best) return null
-  const items = [...best].sort((a, b) => a.price - b.price)
-  return { items, title: items[0].title }
 }
 
 function Chips({ s }: { s: SearchState }) {
