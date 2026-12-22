@@ -3,7 +3,7 @@ import { post } from '@/lib/api'
 import { Btn } from './core'
 import { toast } from './toast'
 
-export function ConfirmAll({ sm, grow, block, onDone }: { sm?: boolean; grow?: boolean; block?: boolean; onDone?: () => void }) {
+export function ConfirmAll({ sm, grow, block, onDone }: { sm?: boolean; grow?: boolean | number; block?: boolean; onDone?: () => void }) {
   const [busy, setBusy] = useState(false)
   return (
     <Btn

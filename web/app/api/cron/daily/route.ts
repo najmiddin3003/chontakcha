@@ -1,7 +1,6 @@
 import { q } from '@/lib/db'
 import { notify } from '@/lib/notify'
-import { dateLong, money } from '@/lib/format'
-import { SUB_PRICE } from '@/lib/categories'
+import { dateLong } from '@/lib/format'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -30,7 +29,7 @@ export async function GET(req: Request) {
        and sub_until between now() + interval '2 days' and now() + interval '3 days'`,
   )
   for (const b of soon) {
-    await notify(b.owner_id, { type: 'subscription', title: 'Obuna tugashiga 3 kun qoldi', body: `${b.name}: ${dateLong(b.sub_until)}gacha. Keyingi oy — ${money(SUB_PRICE)} so‘m.`, link: '/biznes/obuna' })
+    await notify(b.owner_id, { type: 'subscription', title: 'Obuna tugashiga 3 kun qoldi', body: `${b.name}: ${dateLong(b.sub_until)}gacha. Uzaytirish — biznes panelidagi “Obuna” bo‘limida.`, link: '/biznes/obuna' })
   }
   out.soon = soon.length
 

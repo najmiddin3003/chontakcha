@@ -1,6 +1,9 @@
 // Matnli sahifalar: sayt va mobil ilova bir xil matnni ko‘rsatadi.
 export type Block = { h: string; id?: string } | { p: string } | { ul: string[] }
 
+/** Obuna shartlari. Ilovada bu band ko‘rsatilmaydi (App Store va Google Play to‘lov qoidalari). */
+export const SUB_TERMS = 'Obuna: birinchi oy bepul, keyin 17 000 so‘m/oy. Muddat tugagach 3 kunlik muhlat beriladi, so‘ng e’lonlar yashiriladi.'
+
 export const PRIVACY: Block[] = [
   { p: 'Cho‘ntakcha (sayt va mobil ilova) faqat xizmat ishlashi uchun zarur ma’lumotlarni saqlaydi.' },
   { h: 'Qanday ma’lumot saqlanadi' },
@@ -31,7 +34,7 @@ export const TERMS: Block[] = [
     ul: [
       'E’londagi narx, rasm va ma’lumot haqiqiy bo‘lishi kerak. Narxlarni muntazam tasdiqlab turing.',
       'Taqiqlangan, soxta yoki boshqalarning huquqini buzadigan mahsulotlarni joylash mumkin emas.',
-      'Obuna: birinchi oy bepul, keyin 17 000 so‘m/oy. Muddat tugagach 3 kunlik muhlat beriladi, so‘ng e’lonlar yashiriladi.',
+      SUB_TERMS,
     ],
   },
   { h: 'Xaridorlar uchun' },

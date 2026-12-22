@@ -31,7 +31,7 @@ export function Inbox({ seller }: { seller?: boolean }) {
           <View style={{ marginBottom: 16 }}>
             <Seg items={[{ value: 'all', label: 'Hammasi' }, { value: 'new', label: `O‘qilmagan${unread.length ? ` · ${unread.length}` : ''}` }]} value={f} onChange={setF} />
           </View>
-          {q.data ? <ConvList rows={f === 'new' ? unread : all} /> : <Gate q={q} />}
+          {q.data ? <ConvList seller={seller} rows={f === 'new' ? unread : all} /> : <Gate q={q} />}
         </>
       )}
     </Screen>

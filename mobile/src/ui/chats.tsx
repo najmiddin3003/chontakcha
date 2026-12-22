@@ -4,8 +4,8 @@ import type { ConvRow, Json } from '@shared/types'
 import { C } from '@/lib/theme'
 import { Avatar, BadgeN, Empty, List, Muted, Press, T, Tag } from './core'
 
-export function ConvList({ rows }: { rows: Json<ConvRow>[] }) {
-  if (!rows.length) return <Empty icon="chat" title="Hali xabar yo‘q" text="E’lon sahifasida “Chat” tugmasini bosib sotuvchiga yozing." />
+export function ConvList({ rows, seller }: { rows: Json<ConvRow>[]; seller?: boolean }) {
+  if (!rows.length) return <Empty icon="chat" title="Hali xabar yo‘q" text={seller ? 'Xaridorlar yozsa, shu yerda ko‘rasiz.' : 'E’lon sahifasida “Chat” tugmasini bosib sotuvchiga yozing.'} />
   return (
     <>
       <List>

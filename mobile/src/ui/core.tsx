@@ -94,7 +94,7 @@ export function Btn({ label, icon, iconEnd, kind = 'primary', sm, h, block, grow
       accessibilityLabel={a11y || label}
       accessibilityState={{ disabled: Boolean(off), busy }}
       style={[
-        { height, borderRadius: r, backgroundColor: k.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: label ? (sm ? 14 : 18) : 0 },
+        { height, borderRadius: r, backgroundColor: k.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: label ? (sm ? 12 : 18) : 0 },
         !label && { width: height },
         k.border ? { borderWidth: 1, borderColor: k.border } : null,
         kind === 'primary' && !off ? { boxShadow: '0 6px 16px rgba(33, 12, 174, 0.22)' } : null,

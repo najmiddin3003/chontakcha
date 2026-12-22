@@ -116,7 +116,7 @@ function Body({ d }: { d: NonNullable<Api['panel']> }) {
           </View>
         </HRow>
         <HRow gap={10} style={{ marginTop: 12 }}>
-          <ConfirmAll sm grow />
+          <ConfirmAll sm grow={1.35} />
           <Btn kind="outline" sm grow label="O‘zgartirish" href="/biznes/narxlar" />
         </HRow>
       </Card>
