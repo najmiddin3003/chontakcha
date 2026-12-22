@@ -3,6 +3,12 @@
     "name": "Cho‘ntakcha",
     "slug": "chontakcha",
     "version": "1.0.0",
+    "runtimeVersion": "1",
+    "updates": {
+      "url": "https://chontakcha-web.vercel.app/api/ota",
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "chontakcha",

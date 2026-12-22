@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import type { NextConfig } from 'next'
 
 const dev = process.env.NODE_ENV !== 'production'
@@ -16,7 +17,11 @@ const csp = [
   `frame-ancestors 'self'`,
 ].join('; ')
 
+// Mobil ilova yangilanishi (mobile/scripts/ota.mjs). Fayl bo‘lmasa, ilovalarga “yangilik yo‘q” deyiladi.
+const ota = 'public/ota/index.json'
+
 const nextConfig: NextConfig = {
+  env: { OTA_INDEX: existsSync(ota) ? readFileSync(ota, 'utf8') : '{}' },
   poweredByHeader: false,
   devIndicators: false,
   // PGlite faqat lokal ishlab chiqish uchun (DATABASE_URL bo‘lmaganda).
@@ -36,6 +41,7 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: '/ota/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }] },
       {
         source: '/:path*',
         headers: [

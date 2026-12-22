@@ -10,6 +10,7 @@ import { loadStore, useStore } from '@/lib/store'
 import { C } from '@/lib/theme'
 import { Btn, Empty } from '@/ui/core'
 import { Toaster } from '@/ui/toast'
+import { UpdateBar } from '@/ui/update-bar'
 
 export const unstable_settings = { initialRouteName: '(tabs)' }
 
@@ -52,6 +53,7 @@ function Shell() {
           <Stack.Screen key={n} name={n} options={{ animation: 'fade', animationDuration: 120 }} />
         ))}
       </Stack>
+      <UpdateBar />
       <Toaster />
     </View>
   )
