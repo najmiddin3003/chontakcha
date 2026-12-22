@@ -98,7 +98,11 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Eng yaqin do‘konlarni va ulargacha masofani ko‘rsatish uchun joylashuvingiz kerak."
+          "locationWhenInUsePermission": "Eng yaqin do‘konlarni va ulargacha masofani ko‘rsatish uchun joylashuvingiz kerak.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false
         }
       ],
       [

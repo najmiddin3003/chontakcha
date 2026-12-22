@@ -58,7 +58,7 @@ export async function post<T extends object = Result>(path: string, body: object
   try {
     const r = await request<any>('/api/v1/' + path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
     if (r && r.ok === false) return { ...r, error: r.error || 'Xatolik' }
-    markStale()
+    if (path !== 'track') markStale()
     return { ok: true, ...r }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : 'Xatolik' }
@@ -74,7 +74,16 @@ export async function uploadForm(form: FormData): Promise<string> {
 // ——— O‘qish: ekran qayta ochilganda avval eski ma’lumot ko‘rinadi, orqa fonda yangilanadi ———
 const cache = new Map<string, { data: unknown; at: number }>()
 const FRESH = 15000
-export const markStale = () => cache.forEach((v) => (v.at = 0))
+const listeners = new Set<() => void>()
+export const markStale = () => {
+  cache.forEach((v) => (v.at = 0))
+  listeners.forEach((f) => f())
+}
+/** Biror amal bajarilgach chaqiriladi (masalan, pastdagi sonlarni yangilash uchun). */
+export const onStale = (f: () => void) => {
+  listeners.add(f)
+  return () => void listeners.delete(f)
+}
 export const clearCache = () => cache.clear()
 
 export type Query<T> = { data: T | undefined; error: ApiError | null; loading: boolean; reload: () => Promise<void> }

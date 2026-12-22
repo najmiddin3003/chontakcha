@@ -1,10 +1,10 @@
 import { StatusBar } from 'expo-status-bar'
-import { router, usePathname, type Href } from 'expo-router'
-import { useState, type ReactNode } from 'react'
+import { router, useFocusEffect, usePathname, type Href } from 'expo-router'
+import { useCallback, useState, type ReactNode } from 'react'
 import { KeyboardAvoidingView, RefreshControl, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { back } from '@/lib/actions'
-import { useApi, type Query } from '@/lib/api'
+import { onStale, useApi, type Query } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { C, MAX_W, NAV_H, shadow } from '@/lib/theme'
 import { BadgeN, Btn, Empty, Grad, H1, Icon, Muted, Press, Spin, T, type IconName } from './core'
@@ -117,7 +117,18 @@ function BottomNav({ kind }: { kind: 'buyer' | 'seller' }) {
   const ins = useSafeAreaInsets()
   const path = usePathname()
   const { token } = useStore()
-  const { data: n } = useApi('counts', token ? 'counts' : null)
+  const { data: n, reload } = useApi('counts', token ? 'counts' : null)
+  useFocusEffect(
+    useCallback(() => {
+      // Amaldan keyin darhol, qolgan paytda har 30 soniyada yangilanadi.
+      const off = onStale(reload)
+      const t = setInterval(reload, 30000)
+      return () => {
+        off()
+        clearInterval(t)
+      }
+    }, [reload]),
+  )
   const items: Item[] =
     kind === 'seller'
       ? [

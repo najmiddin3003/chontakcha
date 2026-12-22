@@ -45,7 +45,7 @@ export default function Listing() {
               <Btn kind="soft" icon="chat" label="Chat" grow busy={chat.busy} onPress={() => (d.sample ? toast('Namuna e’lon — chat o‘chiq') : chat.open({ listingId: l.id }))} />
             )}
             {l.booking && !d.owner ? (
-              <Btn icon="cal" label="Band qilish" grow onPress={() => (d.sample ? toast('Namuna e’lon — band qilish o‘chiq') : needLogin(`/band/${l.id}`) || go(`/band/${l.id}`))} />
+              <Btn icon="cal" label="Band qilish" grow={1.5} onPress={() => (d.sample ? toast('Namuna e’lon — band qilish o‘chiq') : needLogin(`/band/${l.id}`) || go(`/band/${l.id}`))} />
             ) : (
               <Btn icon="nav" label="Yo‘nalish" grow onPress={() => route(b.lat, b.lng, b.id, l.id)} />
             )}
