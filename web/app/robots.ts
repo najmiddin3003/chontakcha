@@ -1,8 +1,9 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next'
+import { appUrl } from '@/lib/url'
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: { userAgent: '*', allow: ['/', '/biznes/obuna'], disallow: ['/api/', '/admin', '/biznes', '/profil', '/xabarlar', '/bildirishnomalar', '/saqlanganlar', '/kirish', '/baho'] },
-    sitemap: `${process.env.SITE_URL ?? ''}/sitemap.xml`,
-  };
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/api/', '/admin', '/biznes', '/profil', '/xabarlar', '/kirish'] }],
+    host: appUrl(),
+  }
 }

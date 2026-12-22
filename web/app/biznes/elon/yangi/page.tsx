@@ -1,10 +1,27 @@
-import type { Metadata } from 'next';
-import { Empty, Shell } from '@/components/Shell';
-import { requireUser } from '@/lib/require-user';
+import type { Metadata } from 'next'
+import { getViewer, requireUser } from '@/lib/session'
+import { myBusiness } from '@/lib/business'
+import { EMPTY_LISTING } from '@/lib/seller-types'
+import { Shell, TopBack } from '@/components/shell'
+import { ListingWizard } from '@/components/client/ListingWizard'
 
-export const metadata: Metadata = { title: 'Yangi e’lon' };
+export const metadata: Metadata = { title: 'Yangi e’lon', robots: { index: false } }
 
-export default async function Page() {
-  await requireUser('/biznes/elon/yangi');
-  return <Shell cats={false} footer={false} sheet="narrow"><div className="inner"><h1>Yangi e’lon</h1><Empty icon="plus" title="Tez orada" text="E’lon joylash imkoniyati tayyorlanmoqda." /></div></Shell>;
+export default async function NewListingPage() {
+  const u = await requireUser('/biznes/elon/yangi')
+  const v = await getViewer()
+  const b = await myBusiness(u.id)
+  return (
+    <Shell top={<TopBack fallback={b ? '/biznes' : '/'} close />} nav={null} sheet="nonav mid">
+      <div className="inner">
+        <ListingWizard
+          initial={EMPTY_LISTING}
+          business={b ? { name: b.name, address: b.address, phone: b.phone, delivery: b.delivery, delivery_fee: b.delivery_fee, delivery_eta: b.delivery_eta, delivery_area: b.delivery_area } : null}
+          userPhone={u.phone}
+          areaId={v.areaId}
+          editing={false}
+        />
+      </div>
+    </Shell>
+  )
 }

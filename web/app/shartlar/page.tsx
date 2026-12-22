@@ -1,13 +1,11 @@
-import type { Metadata } from 'next';
-import { Shell } from '@/components/Shell';
+import type { Metadata } from 'next'
+import { StaticPage } from '@/components/StaticPage'
 
-export const metadata: Metadata = { title: 'Foydalanish shartlari', description: 'Cho‘ntakcha’dan foydalanish qoidalari.' };
+export const metadata: Metadata = { title: 'Foydalanish shartlari' }
 
-export default function Terms() {
+export default function TermsPage() {
   return (
-    <Shell cats={false} tab="me" sheet="narrow">
-    <div className="inner prose">
-      <h1 className="mb16">Foydalanish shartlari</h1>
+    <StaticPage title="Foydalanish shartlari">
       <p>Cho‘ntakcha — xaridorlar va mahalliy sotuvchilarni bog‘laydigan e’lonlar platformasi. Savdo xaridor va sotuvchi o‘rtasida bevosita amalga oshiriladi.</p>
       <h2>Sotuvchilar uchun</h2>
       <ul>
@@ -22,7 +20,6 @@ export default function Terms() {
       </ul>
       <h2>Ma’muriyat huquqi</h2>
       <p>Qoidalarni buzgan e’lon yoki hisoblar ogohlantirishsiz yashirilishi yoki bloklanishi mumkin.</p>
-    </div>
-    </Shell>
-  );
+    </StaticPage>
+  )
 }

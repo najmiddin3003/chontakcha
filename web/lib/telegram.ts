@@ -1,55 +1,96 @@
-import 'server-only';
-import { and, desc, eq, gt, sql } from 'drizzle-orm';
-import { db, schema } from '@/db';
+import { createHash } from 'node:crypto'
+import { one, q } from './db'
 
-const { users, loginRequests } = schema;
-const site = () => process.env.SITE_URL ?? '';
+export type TgButton = { text: string; url?: string; callback_data?: string }
 
-async function send(chatId: number, text: string, reply_markup?: unknown) {
-  const base = process.env.TELEGRAM_API_URL ?? 'https://api.telegram.org';
+function token(): string {
+  return process.env.TELEGRAM_BOT_TOKEN || ''
+}
+
+export function telegramEnabled(): boolean {
+  return /^\d+:[\w-]{20,}$/.test(token())
+}
+
+export async function tgCall<T = any>(method: string, body: Record<string, unknown>): Promise<{ ok: boolean; result?: T; description?: string }> {
+  if (!telegramEnabled()) return { ok: false, description: 'TELEGRAM_BOT_TOKEN yo‘q' }
   try {
-    const r = await fetch(`${base}/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, text, reply_markup }), signal: AbortSignal.timeout(8000),
-    });
-    if (!r.ok) console.error('Telegram sendMessage', r.status, (await r.text()).slice(0, 200));
+    const res = await fetch(`https://api.telegram.org/bot${token()}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    })
+    return (await res.json()) as { ok: boolean; result?: T; description?: string }
   } catch (e) {
-    // Javob xabari ketmasa ham kirish bazada tasdiqlangan: webhook'ni xato bilan qaytarmaymiz.
-    console.error('Telegram sendMessage', e instanceof Error ? e.message : e);
+    return { ok: false, description: e instanceof Error ? e.message : 'network' }
   }
 }
 
-type From = { id: number; first_name?: string; last_name?: string };
-export type Update = { message?: { chat: { id: number; type: string }; from?: From; text?: string; contact?: { phone_number: string; user_id?: number } } };
+export function webhookSecret(): string {
+  if (process.env.TELEGRAM_WEBHOOK_SECRET) return process.env.TELEGRAM_WEBHOOK_SECRET.replace(/[^\w-]/g, '').slice(0, 200)
+  return createHash('sha256').update('chontakcha-webhook:' + token()).digest('hex').slice(0, 48)
+}
 
-const live = () => gt(loginRequests.expiresAt, sql`now()`);
-const WARNING = 'Agar saytda “Kirish” tugmasini o‘zingiz bosmagan bo‘lsangiz, raqamni yubormang.';
-
-export async function handleUpdate({ message: m }: Update) {
-  if (!m?.from || m.chat.type !== 'private') return;
-  const [chat, from] = [m.chat.id, m.from];
-
-  const code = m.text?.match(/^\/start ([\w-]{10,64})$/)?.[1];
-  if (code) {
-    const [r] = await db.update(loginRequests).set({ telegramId: from.id }).where(and(eq(loginRequests.code, code), live())).returning();
-    if (!r) return send(chat, `Havola eskirgan. Saytga qaytib, “Telegram orqali kirish”ni qayta bosing: ${site()}/kirish`);
-    return send(chat, `Cho‘ntakcha’ga kirish uchun pastdagi “Raqamni yuborish” tugmasini bosing.\n\n${WARNING}`, {
-      keyboard: [[{ text: '📱 Raqamni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true,
-    });
+export async function botUsername(): Promise<string | null> {
+  if (process.env.TELEGRAM_BOT_USERNAME) return process.env.TELEGRAM_BOT_USERNAME.replace(/^@/, '')
+  if (!telegramEnabled()) return null
+  const tokHash = createHash('sha256').update(token()).digest('hex').slice(0, 12)
+  const cached = await one<{ v: string }>(`select v from meta where k = 'bot_username'`)
+  if (cached?.v) {
+    const [name, h] = cached.v.split('|')
+    if (h === tokHash && name) return name
   }
-
-  if (m.contact) {
-    // Birovning kontaktini yuborib uning nomidan kirishning oldini oladi.
-    if (m.contact.user_id !== from.id) return send(chat, 'Faqat o‘zingizning raqamingizni yuboring — “Raqamni yuborish” tugmasi orqali.');
-    const phone = m.contact.phone_number.replace(/\D/g, '');
-    const [r] = await db.select().from(loginRequests).where(and(eq(loginRequests.telegramId, from.id), live())).orderBy(desc(loginRequests.createdAt)).limit(1);
-    if (!r) return send(chat, `Kirish so‘rovi topilmadi yoki eskirgan. Saytda qayta urinib ko‘ring: ${site()}/kirish`, { remove_keyboard: true });
-    const name = [from.first_name, from.last_name].filter(Boolean).join(' ').slice(0, 80) || 'Foydalanuvchi';
-    const [u] = await db.insert(users).values({ telegramId: from.id, phone, name })
-      .onConflictDoUpdate({ target: users.telegramId, set: { phone } }).returning();
-    if (u.blocked) return send(chat, 'Bu hisob ma’muriyat tomonidan bloklangan.', { remove_keyboard: true });
-    await db.update(loginRequests).set({ userId: u.id }).where(eq(loginRequests.pollHash, r.pollHash));
-    return send(chat, 'Tayyor! Saytga yoki ilovaga qayting — avtomatik kirasiz.', { remove_keyboard: true });
+  const me = await tgCall<{ username: string }>('getMe', {})
+  if (me.ok && me.result?.username) {
+    await q(`insert into meta (k, v) values ('bot_username', $1) on conflict (k) do update set v = excluded.v`, [me.result.username + '|' + tokHash])
+    return me.result.username
   }
+  return null
+}
 
-  return send(chat, `Assalomu alaykum! Yaqin do‘konlar narxlarini solishtirish uchun saytga kiring: ${site()}`);
+/** Webhook shu sayt manziliga o‘rnatilganini ta’minlaydi (faqat https manzillar uchun). */
+export async function ensureWebhook(origin: string): Promise<{ ok: boolean; url?: string; error?: string }> {
+  if (!telegramEnabled()) return { ok: false, error: 'TELEGRAM_BOT_TOKEN yo‘q' }
+  if (!origin.startsWith('https://')) return { ok: false, error: 'Webhook faqat https manzilda ishlaydi' }
+  const url = origin.replace(/\/+$/, '') + '/api/telegram/webhook'
+  const mark = url + '|' + webhookSecret().slice(0, 6)
+  const cur = await one<{ v: string }>(`select v from meta where k = 'tg_webhook'`)
+  if (cur?.v === mark) return { ok: true, url }
+  const r = await tgCall('setWebhook', {
+    url,
+    secret_token: webhookSecret(),
+    allowed_updates: ['message', 'callback_query'],
+    max_connections: 20,
+  })
+  if (!r.ok) return { ok: false, url, error: r.description }
+  await q(`insert into meta (k, v) values ('tg_webhook', $1) on conflict (k) do update set v = excluded.v`, [mark])
+  await tgCall('setMyCommands', {
+    commands: [
+      { command: 'start', description: 'Boshlash' },
+      { command: 'sayt', description: 'Cho‘ntakcha saytini ochish' },
+    ],
+  })
+  return { ok: true, url }
+}
+
+export function esc(s: unknown): string {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
+
+export async function sendTg(chatId: string | number, html: string, buttons?: TgButton[][]): Promise<boolean> {
+  const body: Record<string, unknown> = {
+    chat_id: chatId,
+    text: html,
+    parse_mode: 'HTML',
+    link_preview_options: { is_disabled: true },
+  }
+  if (buttons?.length) {
+    const rows = buttons
+      .map((row) => row.filter((b) => b.callback_data || (b.url && /^https:\/\//.test(b.url))))
+      .filter((row) => row.length)
+    if (rows.length) body.reply_markup = { inline_keyboard: rows }
+  }
+  const r = await tgCall('sendMessage', body)
+  return r.ok
 }

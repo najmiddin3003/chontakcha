@@ -1,13 +1,11 @@
-import type { Metadata } from 'next';
-import { Shell } from '@/components/Shell';
+import type { Metadata } from 'next'
+import { StaticPage } from '@/components/StaticPage'
 
-export const metadata: Metadata = { title: 'Maxfiylik siyosati', description: 'Cho‘ntakcha qanday ma’lumot saqlaydi va undan qanday foydalanadi.' };
+export const metadata: Metadata = { title: 'Maxfiylik siyosati' }
 
-export default function Privacy() {
+export default function PrivacyPage() {
   return (
-    <Shell cats={false} tab="me" sheet="narrow">
-    <div className="inner prose">
-      <h1 className="mb16">Maxfiylik siyosati</h1>
+    <StaticPage title="Maxfiylik siyosati">
       <p>Cho‘ntakcha faqat xizmat ishlashi uchun zarur ma’lumotlarni saqlaydi.</p>
       <h2>Qanday ma’lumot saqlanadi</h2>
       <ul>
@@ -21,7 +19,6 @@ export default function Privacy() {
       <p>Ma’lumotlaringiz uchinchi shaxslarga sotilmaydi va reklama uchun berilmaydi.</p>
       <h2>O‘chirish</h2>
       <p>Profil → Sozlamalar → “Akkauntni o‘chirish” orqali ma’lumotlaringizni istalgan vaqt o‘chirishingiz mumkin.</p>
-    </div>
-    </Shell>
-  );
+    </StaticPage>
+  )
 }
