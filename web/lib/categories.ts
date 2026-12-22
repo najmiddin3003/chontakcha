@@ -43,6 +43,8 @@ export const REVIEW_TAGS = ['Narxi mos', 'Xushmuomala', 'Tez xizmat', 'Sifatli',
 
 export const REPORT_REASONS = ['Narx noto‘g‘ri', 'Mahsulot yo‘q', 'Firibgarlik', 'Noto‘g‘ri rasm yoki ma’lumot', 'Boshqa']
 
+export const CHAT_REPORT_REASONS = ['Haqorat yoki tahdid', 'Firibgarlik', 'Spam yoki reklama', 'Odobsiz mazmun', 'Boshqa']
+
 export const SUB_PRICE = 17000
 export const GRACE_DAYS = 3
 export const MAX_PHOTOS = 5

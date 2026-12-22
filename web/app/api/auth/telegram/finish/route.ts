@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   const base = url.origin
   if (!/^[a-f0-9]{16,64}$/.test(t)) return NextResponse.redirect(base + '/kirish?xato=havola')
   const row = await one<{ user_id: string | null; next_path: string | null }>(
-    `select user_id, next_path from login_tokens where token = $1 and status = 'confirmed' and not linked and created_at > now() - interval '15 minutes'`,
+    `select user_id, next_path from login_tokens where token = $1 and status = 'confirmed' and poll_hash is null and not linked and created_at > now() - interval '15 minutes'`,
     [t],
   )
   if (!row?.user_id) return NextResponse.redirect(base + '/kirish?xato=havola')

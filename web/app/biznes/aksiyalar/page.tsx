@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import { one, q } from '@/lib/db'
+import { q } from '@/lib/db'
+import { followerCount, sellerPromos } from '@/lib/queries'
 import { requireBusiness } from '@/lib/business'
 import { addDays, dayLong, money, tkDate } from '@/lib/format'
 import { Shell, TopBack } from '@/components/shell'
@@ -13,11 +14,8 @@ export default async function PromotionsPage() {
   const { b } = await requireBusiness('/biznes/aksiyalar')
   const [listings, promos, f] = await Promise.all([
     q<{ id: string; title: string; price: number; unit: string; photo: string | null }>(`select id, title, price, unit, photos->>0 as photo from listings where business_id = $1 and status = 'active' order by created_at desc`, [b.id]),
-    q<{ id: string; body: string; until: string | null; reach: number; created_at: Date; title: string | null; photo: string | null }>(
-      `select p.id, p.body, p.until, p.reach, p.created_at, l.title, l.photos->>0 as photo from promotions p left join listings l on l.id = p.listing_id where p.business_id = $1 order by p.created_at desc limit 30`,
-      [b.id],
-    ),
-    one<{ n: number }>(`select count(*)::int as n from follows where business_id = $1`, [b.id]),
+    sellerPromos(b.id),
+    followerCount(b.id),
   ])
   const today = tkDate()
   const opts = [
@@ -32,7 +30,7 @@ export default async function PromotionsPage() {
         <div className="page-h">
           <h1>Aksiya va yangiliklar</h1>
         </div>
-        <PromoForm listings={listings.map((l) => ({ id: l.id, title: l.title, price: `${money(l.price)} ${l.unit}`, photo: l.photo }))} followers={f?.n ?? 0} untilOptions={opts} />
+        <PromoForm listings={listings.map((l) => ({ id: l.id, title: l.title, price: `${money(l.price)} ${l.unit}`, photo: l.photo }))} followers={f} untilOptions={opts} />
         <p className="hint">Aksiya biznes sahifangizda va e’lonlaringizda ko‘rinadi, kuzatuvchilarga bildirishnoma boradi.</p>
         {promos.length > 0 && (
           <>

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { one, q } from '@/lib/db'
+import { one } from '@/lib/db'
+import { activePromo, businessReviews, followInfo } from '@/lib/queries'
 import { cards, getBusiness, businessVisible, bizRating } from '@/lib/listings'
 import { getViewer } from '@/lib/session'
 import { ago, dateLong, km, money, ratingText, shortName } from '@/lib/format'
@@ -13,6 +14,7 @@ import { Icon, Stars } from '@/components/Icon'
 import { Avatar, Crumbs, Empty, PersonAvatar } from '@/components/ui'
 import { ProductCard } from '@/components/cards'
 import { ShareButton } from '@/components/client/ShareButton'
+import { ReportReview } from '@/components/client/ReportReview'
 import { FollowButton } from '@/components/client/FollowButton'
 import { CallButton, DisabledAction, RevealPhone, RouteButton } from '@/components/client/ContactActions'
 import { HeroMap } from '@/components/client/HeroMap'
@@ -47,21 +49,9 @@ export default async function BusinessPage({ params, searchParams }: Props) {
   const [items, rating, reviews, stats, promo] = await Promise.all([
     cards({ lat: v.lat, lng: v.lng, userId: uid, businessId: b.id, sort: 'yangi', limit: 200 }),
     bizRating(b.id),
-    q<{ id: string; rating: number; body: string; tags: string[]; reply: string | null; created_at: Date; name: string; l_title: string | null }>(
-      `select r.id, r.rating, r.body, r.tags, r.reply, r.created_at, u.name, l.title as l_title
-       from reviews r join users u on u.id = r.user_id left join listings l on l.id = r.listing_id
-       where r.business_id = $1 order by r.created_at desc limit 50`,
-      [b.id],
-    ),
-    one<{ followers: number; following: boolean }>(
-      `select (select count(*)::int from follows where business_id = $1) as followers,
-              exists (select 1 from follows where business_id = $1 and user_id = $2) as following`,
-      [b.id, uid || null],
-    ),
-    one<{ body: string; until: string | null }>(
-      `select body, until from promotions where business_id = $1 and (until is null or until >= to_char(now() + interval '5 hours', 'YYYY-MM-DD')) order by created_at desc limit 1`,
-      [b.id],
-    ),
+    businessReviews(b.id),
+    followInfo(b.id, uid || null),
+    activePromo(b.id),
   ])
   const products = items.filter((c) => c.kind === 'product')
   const services = items.filter((c) => c.kind === 'service')
@@ -211,6 +201,7 @@ export default async function BusinessPage({ params, searchParams }: Props) {
                       {ago(r.created_at)} · <Stars n={r.rating} size={13} />
                     </div>
                   </div>
+                  {authed && r.user_id !== uid && <ReportReview id={r.id} />}
                 </div>
                 {r.l_title && <div className="small muted mt8">{r.l_title}</div>}
                 {r.body && <div className="body">{r.body}</div>}

@@ -11,7 +11,7 @@ import { blobLabel } from '@/lib/blob'
 import { Shell, TopBack } from '@/components/shell'
 import { Icon } from '@/components/Icon'
 import { Note } from '@/components/ui'
-import { adminBlockUser, adminBusiness, adminDeleteSamples, adminExtend, adminListing, adminResolveReport, adminRestoreSamples, adminWebhook } from '@/app/_actions/admin'
+import { adminBlockUser, adminBusiness, adminDeleteReview, adminDeleteSamples, adminExtend, adminListing, adminResolveReport, adminRestoreSamples, adminWebhook } from '@/app/_actions/admin'
 
 export const metadata: Metadata = { title: 'Admin', robots: { index: false } }
 
@@ -126,9 +126,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <p className="muted">Hali haqiqiy biznes yo‘q.</p>
     )
   } else if (tab === 'shikoyatlar') {
-    const rows = await q<{ id: number; reason: string; resolved: boolean; created_at: Date; listing_id: string | null; title: string | null; status: string | null; biz: string | null }>(
-      `select r.id, r.reason, r.resolved, r.created_at, r.listing_id, l.title, l.status, b.name as biz
-       from reports r left join listings l on l.id = r.listing_id left join businesses b on b.id = r.business_id
+    const rows = await q<{ id: number; reason: string; resolved: boolean; created_at: Date; listing_id: string | null; title: string | null; status: string | null; biz: string | null; review_id: string | null; target_user_id: string | null; t_name: string | null; t_blocked: boolean | null; t_admin: boolean | null }>(
+      `select r.id, r.reason, r.resolved, r.created_at, r.listing_id, l.title, l.status, b.name as biz, r.review_id, r.target_user_id,
+              t.name as t_name, t.blocked as t_blocked, t.is_admin as t_admin
+       from reports r left join listings l on l.id = r.listing_id left join businesses b on b.id = r.business_id left join users t on t.id = r.target_user_id
        order by r.resolved, r.id desc limit 200`,
     )
     body = rows.length ? (
@@ -145,11 +146,22 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               <span className="s">
                 {r.listing_id ? <Link href={`/e/${r.listing_id}`} className="link">{r.title}</Link> : '—'} · {r.biz} · {relShort(r.created_at)}
                 {r.status === 'hidden' ? ' · yashirilgan' : ''}
+                {r.target_user_id ? ` · kim haqida: ${r.t_name || 'Nomsiz'}${r.t_blocked ? ' (bloklangan)' : ''}` : ''}
               </span>
             </span>
             {!r.resolved && (
               <span className="flex gap6">
-                {r.listing_id && r.status === 'active' && (
+                {r.review_id && (
+                  <form action={adminDeleteReview.bind(null, r.review_id)}>
+                    <button className="btn btn-danger btn-xs">Izohni o‘chirish</button>
+                  </form>
+                )}
+                {r.target_user_id && !r.t_blocked && !r.t_admin && (
+                  <form action={adminBlockUser.bind(null, r.target_user_id, true)}>
+                    <button className="btn btn-danger btn-xs">Odamni bloklash</button>
+                  </form>
+                )}
+                {r.listing_id && !r.review_id && r.status === 'active' && (
                   <form action={adminListing.bind(null, r.listing_id, 'hidden')}>
                     <button className="btn btn-danger btn-xs">Yashirish</button>
                   </form>

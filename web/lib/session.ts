@@ -1,9 +1,10 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
-import { cookies } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { cache } from 'react'
 import { one, q } from './db'
 import { areaById, validLatLng } from './geo'
+import { newToken } from './ids'
 
 export const SESSION_COOKIE = 'ch_s'
 const MAX_AGE = 60 * 60 * 24 * 180
@@ -24,8 +25,10 @@ export type User = {
 
 function secret(): string {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET
-  const seed = process.env.TELEGRAM_BOT_TOKEN || process.env.DATABASE_URL || process.env.POSTGRES_URL || 'chontakcha-local-dev'
-  return createHash('sha256').update('chontakcha-session:' + seed).digest('hex')
+  const seed = process.env.TELEGRAM_BOT_TOKEN || process.env.DATABASE_URL || process.env.POSTGRES_URL
+  // Hammaga ma’lum kalit bilan imzolangan cookie’ni istalgan odam yasay oladi — productionda bunga yo‘l qo‘ymaymiz.
+  if (!seed && process.env.VERCEL) throw new Error('SESSION_SECRET qo‘yilmagan')
+  return createHash('sha256').update('chontakcha-session:' + (seed || 'chontakcha-local-dev')).digest('hex')
 }
 
 export function signValue(payload: object): string {
@@ -65,12 +68,45 @@ export function sessionValue(userId: string): string {
   return signValue({ u: userId, t: Date.now() })
 }
 
+export function tokenHash(token: string): string {
+  return createHash('sha256').update('ch-api:' + token).digest('hex')
+}
+
+/** Mobil ilova so‘rovidagi `Authorization: Bearer …` tokeni (bo‘lmasa null). */
+export async function bearerToken(): Promise<string | null> {
+  const m = /^Bearer ([a-f0-9]{64})$/.exec((await headers()).get('authorization') || '')
+  return m ? m[1] : null
+}
+
+/** Ilova uchun yangi sessiya. Token faqat ilovaga beriladi, bazada xeshi saqlanadi. */
+export async function createApiSession(userId: string, device: string): Promise<string> {
+  const token = newToken(32)
+  await q(`insert into api_sessions (token_hash, user_id, device) values ($1, $2, $3)`, [tokenHash(token), userId, device.slice(0, 80)])
+  return token
+}
+
+async function sessionUserId(): Promise<string | null> {
+  const token = await bearerToken()
+  if (token) {
+    const hash = tokenHash(token)
+    const s = await one<{ user_id: string; last_used: Date }>(
+      `select user_id, last_used from api_sessions where token_hash = $1 and last_used > now() - interval '180 days'`,
+      [hash],
+    )
+    if (!s) return null
+    if (Date.now() - new Date(s.last_used).getTime() > 3600e3) await q(`update api_sessions set last_used = now() where token_hash = $1`, [hash])
+    return s.user_id
+  }
+  const p = verifyValue<{ u: string; t: number }>((await cookies()).get(SESSION_COOKIE)?.value)
+  if (!p?.u || !(Date.now() - p.t < MAX_AGE * 1000)) return null
+  return p.u
+}
+
 /** Joriy foydalanuvchi (so‘rov davomida bir marta o‘qiladi). */
 export const getUser = cache(async (): Promise<User | null> => {
-  const jar = await cookies()
-  const p = verifyValue<{ u: string; t: number }>(jar.get(SESSION_COOKIE)?.value)
-  if (!p?.u) return null
-  const u = await one<User>(`select * from users where id = $1`, [p.u])
+  const id = await sessionUserId()
+  if (!id) return null
+  const u = await one<User>(`select * from users where id = $1`, [id])
   if (!u || u.blocked) return null
   const last = u.last_seen ? new Date(u.last_seen).getTime() : 0
   if (Date.now() - last > 5 * 60 * 1000) {
@@ -109,12 +145,14 @@ export type Viewer = {
 /** Foydalanuvchi, hudud va joylashuv (masofani hisoblash uchun). */
 export const getViewer = cache(async (): Promise<Viewer> => {
   const jar = await cookies()
+  const h = await headers()
   const user = await getUser()
-  const area = areaById(jar.get('ch_area')?.value || user?.area)
+  // Mobil ilova hudud va joylashuvni cookie o‘rniga sarlavhada yuboradi.
+  const area = areaById(h.get('x-ch-area') || jar.get('ch_area')?.value || user?.area)
   let lat = area.lat
   let lng = area.lng
   let precise = false
-  const loc = jar.get('ch_loc')?.value
+  const loc = h.get('x-ch-loc') || jar.get('ch_loc')?.value
   if (loc) {
     const [a, b] = decodeURIComponent(loc).split(',').map(Number)
     if (validLatLng(a, b) && Math.abs(a - area.lat) < 1.5 && Math.abs(b - area.lng) < 1.5) {

@@ -1,51 +1,15 @@
 import { q, one } from './db'
 import { distSql } from './geo'
-import { openState, type OpenState } from './hours'
+import { openState } from './hours'
+import type { BizCard, BusinessFull, Card, ListingFull } from './types'
 import { tokens } from './text'
+
+export type { BizCard, BusinessFull, Card, ListingFull }
 
 /** Xaridorga ko‘rinadigan e’lon sharti (obuna + 3 kunlik muhlat, namunalar doim ko‘rinadi). */
 export const VISIBLE = `l.status = 'active' and b.status = 'active' and (b.is_sample or (b.sub_until is not null and b.sub_until + interval '3 days' >= now()))`
 const BIZ_TEXT = `translate(lower(b.name || ' ' || b.category), '‘’ʻʼ''\`-', '')`
 export const BIZ_VISIBLE = `b.status = 'active' and (b.is_sample or (b.sub_until is not null and b.sub_until + interval '3 days' >= now()))`
-
-export type Card = {
-  id: string
-  title: string
-  norm_title: string
-  kind: 'product' | 'service'
-  category: string
-  condition: string | null
-  price: number
-  price_old: number | null
-  unit: string
-  photo: string | null
-  available: boolean
-  delivery: boolean
-  delivery_fee: number | null
-  booking: boolean
-  is_sample: boolean
-  created_at: Date
-  price_checked_at: Date
-  biz_id: string
-  biz_name: string
-  biz_color: string
-  biz_logo: string | null
-  address: string
-  lat: number
-  lng: number
-  open_time: string
-  close_time: string
-  days: string
-  dist: number
-  gcount: number
-  gmin: number
-  cheapest: boolean
-  best: boolean
-  fav: boolean
-  rating: number | null
-  reviews: number
-  openState: OpenState
-}
 
 export class P {
   values: unknown[]
@@ -161,29 +125,6 @@ export async function cards(o: CardQuery): Promise<Card[]> {
   return out
 }
 
-export type BizCard = {
-  id: string
-  name: string
-  category: string
-  color: string
-  logo_url: string | null
-  address: string
-  lat: number
-  lng: number
-  open_time: string
-  close_time: string
-  days: string
-  delivery: boolean
-  is_sample: boolean
-  dist: number
-  rating: number | null
-  reviews: number
-  listings: number
-  followers: number
-  following: boolean
-  openState: OpenState
-}
-
 export async function bizCards(o: { lat: number; lng: number; userId?: string | null; q?: string; ids?: string[]; limit?: number; maxKm?: number; nameOnly?: boolean }): Promise<BizCard[]> {
   const p = new P([o.lat, o.lng, o.userId || null])
   const where: string[] = [BIZ_VISIBLE]
@@ -213,63 +154,6 @@ export async function bizCards(o: { lat: number; lng: number; userId?: string | 
   )
   const now = new Date()
   return rows.map((r) => ({ ...r, openState: openState(r, now) }))
-}
-
-export type ListingFull = {
-  id: string
-  business_id: string
-  kind: 'product' | 'service'
-  title: string
-  norm_title: string
-  category: string
-  condition: string | null
-  price: number
-  price_old: number | null
-  unit: string
-  description: string
-  specs: { k: string; v: string }[]
-  photos: string[]
-  available: boolean
-  delivery: boolean
-  delivery_fee: number | null
-  delivery_eta: string | null
-  delivery_area: string | null
-  booking: boolean
-  booking_cfg: { start: number; end: number; rooms: string[] } | null
-  status: string
-  is_sample: boolean
-  views: number
-  price_checked_at: Date
-  created_at: Date
-  updated_at: Date
-}
-
-export type BusinessFull = {
-  id: string
-  owner_id: string | null
-  name: string
-  category: string
-  phone: string | null
-  address: string
-  area: string
-  lat: number
-  lng: number
-  open_time: string
-  close_time: string
-  days: string
-  about: string
-  logo_url: string | null
-  color: string
-  delivery: boolean
-  delivery_fee: number | null
-  delivery_eta: string | null
-  delivery_area: string | null
-  is_sample: boolean
-  status: string
-  sub_until: Date | null
-  auto_renew: boolean
-  pay_method: string | null
-  created_at: Date
 }
 
 export async function getListing(id: string): Promise<ListingFull | null> {

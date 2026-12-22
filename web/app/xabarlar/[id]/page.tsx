@@ -11,6 +11,7 @@ import { Shell, TopBack } from '@/components/shell'
 import { Icon } from '@/components/Icon'
 import { Avatar, PersonAvatar } from '@/components/ui'
 import { ChatThread } from '@/components/client/ChatThread'
+import { ChatMenu } from '@/components/client/ChatMenu'
 import { CallButton } from '@/components/client/ContactActions'
 import { ConvList, loadConvs } from '../list'
 
@@ -65,6 +66,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
               </div>
               <div className={`small ${open?.open && role === 'buyer' ? 'green b' : 'muted'}`}>{sub}</div>
             </div>
+            <ChatMenu convId={id} blocked={Boolean(conv.blocked_by)} mine={conv.blocked_by === role} />
           </div>
           {conv.listing_id && conv.l_title && (
             <Link href={`/e/${conv.listing_id}`} className="chat-ctx">
@@ -80,7 +82,7 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
               <Icon name="chev" size={18} />
             </Link>
           )}
-          <ChatThread convId={id} role={role} initial={msgs.map((m) => ({ ...m, created_at: new Date(m.created_at).toISOString() }))} />
+          <ChatThread convId={id} role={role} blocked={conv.blocked_by ? (conv.blocked_by === role ? 'me' : 'them') : null} initial={msgs.map((m) => ({ ...m, created_at: new Date(m.created_at).toISOString() }))} />
         </div>
       </div>
     </Shell>

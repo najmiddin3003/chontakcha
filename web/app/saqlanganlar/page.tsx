@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { savedIds } from '@/lib/queries'
 import { cards, bizCards } from '@/lib/listings'
 import { getViewer, requireUser } from '@/lib/session'
 import { Shell, TopBack } from '@/components/shell'
@@ -14,8 +14,7 @@ export default async function SavedPage({ searchParams }: { searchParams: Promis
   const u = await requireUser('/saqlanganlar')
   const v = await getViewer()
   const { tab = 'mahsulotlar' } = await searchParams
-  const favIds = (await q<{ listing_id: string }>(`select listing_id from favorites where user_id = $1 order by created_at desc`, [u.id])).map((r) => r.listing_id)
-  const followIds = (await q<{ business_id: string }>(`select business_id from follows where user_id = $1`, [u.id])).map((r) => r.business_id)
+  const { listings: favIds, businesses: followIds } = await savedIds(u.id)
   const [items, bizs] = await Promise.all([
     cards({ lat: v.lat, lng: v.lng, userId: u.id, ids: favIds, sort: 'yangi', limit: 200 }),
     bizCards({ lat: v.lat, lng: v.lng, userId: u.id, ids: followIds, limit: 100 }),

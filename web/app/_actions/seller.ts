@@ -1,6 +1,6 @@
 'use server'
 import { after } from 'next/server'
-import { refresh } from 'next/cache'
+import { softRefresh as refresh } from '@/lib/refresh'
 import { redirect } from 'next/navigation'
 import { one, q } from '@/lib/db'
 import { newId } from '@/lib/ids'
@@ -170,9 +170,9 @@ export async function saveListing(input: ListingInput, bizInput: BusinessInput |
               price=$8, unit=$9, description=$10, specs=$11::jsonb, photos=$12::jsonb, available=$13, delivery=$14, delivery_fee=$15,
               delivery_eta=$16, delivery_area=$17, booking=$18, booking_cfg=$19::jsonb, status=$20, price_checked_at=now(), updated_at=now()
        where id=$1`,
-      [l.id, l.kind, l.title, normText(l.title), search, l.category, l.condition, l.price, l.unit, l.description, JSON.stringify(l.specs), JSON.stringify(l.photos), l.available, l.delivery, deliveryFee, l.delivery_eta || null, l.delivery_area || null, l.booking, bookingCfg, publish ? 'active' : old.status === 'active' ? 'active' : 'draft'],
+      [l.id, l.kind, l.title, normText(l.title), search, l.category, l.condition, l.price, l.unit, l.description, JSON.stringify(l.specs), JSON.stringify(l.photos), l.available, l.delivery, deliveryFee, l.delivery_eta || null, l.delivery_area || null, l.booking, bookingCfg, old.status === 'hidden' ? 'hidden' : publish ? 'active' : old.status],
     )
-    if (dropped && publish) {
+    if (dropped && publish && old.status !== 'hidden') {
       const lid = l.id
       after(() => notifyPriceDrop(lid, l.title, b!.name, old.price, l.price, l.photos[0]))
     }
@@ -253,6 +253,7 @@ export async function listingAction(listingId: string, action: 'sold' | 'availab
   if (!u) return { ok: false, error: 'Avval kiring' }
   const l = await ownListing(u.id, listingId)
   if (!l) return { ok: false, error: 'E’lon topilmadi' }
+  if (l.status === 'hidden' && action !== 'delete') return { ok: false, error: 'Bu e’lonni ma’muriyat yashirgan. Savol bo‘lsa, administratorga yozing.' }
   const sql: Record<typeof action, string> = {
     sold: `update listings set available = false, updated_at = now() where id = $1`,
     available: `update listings set available = true, price_checked_at = now(), updated_at = now() where id = $1`,
@@ -261,6 +262,7 @@ export async function listingAction(listingId: string, action: 'sold' | 'availab
     delete: `update listings set status = 'deleted', updated_at = now() where id = $1`,
     confirm: `update listings set price_checked_at = now() where id = $1`,
   }
+  if (!Object.hasOwn(sql, action)) return { ok: false, error: 'Noto‘g‘ri amal' }
   await q(sql[action], [listingId])
   refresh()
   return { ok: true }
@@ -282,7 +284,7 @@ export async function savePrices(updates: { id: string; price: number }[]): Prom
   const b = await ownBusiness(u.id)
   if (!b) return { ok: false, error: 'Biznes topilmadi' }
   let changed = 0
-  for (const up of updates.slice(0, 300)) {
+  for (const up of (Array.isArray(updates) ? updates : []).slice(0, 300)) {
     const price = Math.round(Number(up.price) || 0)
     if (price <= 0) continue
     const old = await one<{ price: number; title: string; photos: string[] }>(`select price, title, photos from listings where id = $1 and business_id = $2 and status <> 'deleted'`, [up.id, b.id])

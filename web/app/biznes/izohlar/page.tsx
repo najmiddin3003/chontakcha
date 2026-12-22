@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { sellerReviews } from '@/lib/queries'
 import { requireBusiness } from '@/lib/business'
 import { ago, ratingText, shortName } from '@/lib/format'
 import { Shell, TopBack } from '@/components/shell'
@@ -10,17 +10,11 @@ import { ReplyBox } from '@/components/client/SellerBits'
 
 export const metadata: Metadata = { title: 'Izohlar va javoblar', robots: { index: false } }
 
-type R = { id: string; rating: number; body: string; tags: string[]; reply: string | null; created_at: Date; name: string; title: string | null }
 
 export default async function SellerReviews({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
   const { b } = await requireBusiness('/biznes/izohlar')
   const { f = '' } = await searchParams
-  const all = await q<R>(
-    `select r.id, r.rating, r.body, r.tags, r.reply, r.created_at, u.name, l.title
-     from reviews r join users u on u.id = r.user_id left join listings l on l.id = r.listing_id
-     where r.business_id = $1 order by r.created_at desc limit 300`,
-    [b.id],
-  )
+  const all = await sellerReviews(b.id)
   const unanswered = all.filter((r) => !r.reply)
   const filter = f || (unanswered.length ? 'javobsiz' : 'hammasi')
   const list = filter === 'javobsiz' ? unanswered : filter === 'past' ? all.filter((r) => r.rating <= 3) : all

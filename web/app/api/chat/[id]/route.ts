@@ -30,6 +30,6 @@ export async function POST(req: Request, { params }: Ctx) {
     text = String(j.text || '')
   } catch {}
   const m = await postMessage(c.conv, c.role, u.id, text)
-  if (!m) return Response.json({ error: 'Xabar yuborilmadi' }, { status: 400 })
+  if ('error' in m) return Response.json({ error: m.error }, { status: 400 })
   return Response.json({ message: m })
 }

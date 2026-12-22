@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { after } from 'next/server'
-import { q } from '@/lib/db'
+import { notifications, readNotifications } from '@/lib/queries'
+import type { NotifRow as N } from '@/lib/types'
 import { requireUser } from '@/lib/session'
 import { daysBetween, relShort } from '@/lib/format'
 import { Shell, TopBack } from '@/components/shell'
@@ -27,12 +28,11 @@ const ICON: Record<string, [IconName, string]> = {
   admin: ['shield', 'amber'],
 }
 
-type N = { id: number; type: string; title: string; body: string; link: string | null; read: boolean; created_at: Date }
 
 export default async function NotificationsPage() {
   const u = await requireUser('/bildirishnomalar')
-  const rows = await q<N>(`select id, type, title, body, link, read, created_at from notifications where user_id = $1 order by id desc limit 100`, [u.id])
-  if (rows.some((r) => !r.read)) after(() => q(`update notifications set read = true where user_id = $1 and not read`, [u.id]))
+  const rows = await notifications(u.id)
+  if (rows.some((r) => !r.read)) after(() => readNotifications(u.id))
   const now = new Date()
   const groups: [string, N[]][] = [
     ['Bugun', rows.filter((r) => daysBetween(r.created_at, now) <= 0)],

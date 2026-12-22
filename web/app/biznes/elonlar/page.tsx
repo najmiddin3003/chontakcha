@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { sellerListings } from '@/lib/queries'
 import { requireBusiness } from '@/lib/business'
 import { freshness, money } from '@/lib/format'
 import { Shell, TopBack } from '@/components/shell'
@@ -10,17 +10,11 @@ import { ListingMenu } from '@/components/client/SellerBits'
 
 export const metadata: Metadata = { title: 'E’lonlarim', robots: { index: false } }
 
-type L = { id: string; title: string; price: number; unit: string; photo: string | null; status: string; available: boolean; views: number; saves: number; price_checked_at: Date; created_at: Date; kind: string }
 
 export default async function MyListings({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { b } = await requireBusiness('/biznes/elonlar')
   const { tab = 'faol' } = await searchParams
-  const rows = await q<L>(
-    `select l.id, l.title, l.price, l.unit, l.photos->>0 as photo, l.status, l.available, l.views, l.price_checked_at, l.created_at, l.kind,
-            (select count(*)::int from favorites f where f.listing_id = l.id) as saves
-     from listings l where l.business_id = $1 and l.status <> 'deleted' order by l.created_at desc`,
-    [b.id],
-  )
+  const rows = await sellerListings(b.id)
   const active = rows.filter((r) => r.status === 'active' && r.available)
   const sold = rows.filter((r) => r.status === 'active' && !r.available)
   const drafts = rows.filter((r) => r.status !== 'active')

@@ -1,6 +1,6 @@
 'use server'
 import { after } from 'next/server'
-import { refresh } from 'next/cache'
+import { softRefresh as refresh } from '@/lib/refresh'
 import { one, q } from '@/lib/db'
 import { newId } from '@/lib/ids'
 import { getUser } from '@/lib/session'
@@ -8,11 +8,13 @@ import { cancelBookingCore, createBookingCore } from '@/lib/bookings'
 import { REVIEW_TAGS } from '@/lib/categories'
 import { clampText } from '@/lib/format'
 import { notify } from '@/lib/notify'
+import { allow } from '@/lib/rate'
 import { photoAllowed } from '@/lib/seller-types'
 
 export async function createBooking(input: { listingId: string; day: string; start: number; hours: number; room: string | null; note: string }) {
   const u = await getUser()
   if (!u) return { ok: false as const, error: 'Avval kiring' }
+  if (!(await allow('book:' + u.id, 15, 3600))) return { ok: false as const, error: 'Juda ko‘p so‘rov yubordingiz. Birozdan keyin urinib ko‘ring.' }
   return createBookingCore(u.id, { ...input, note: clampText(input.note, 300) })
 }
 
@@ -27,6 +29,7 @@ export async function cancelBooking(id: string): Promise<{ ok: boolean; error?: 
 export async function submitReview(input: { listingId: string; bookingId?: string | null; rating: number; tags: string[]; body: string; photo: string | null }): Promise<{ ok: boolean; error?: string }> {
   const u = await getUser()
   if (!u) return { ok: false, error: 'Avval kiring' }
+  if (!(await allow('review:' + u.id, 20, 86400))) return { ok: false, error: 'Bugun juda ko‘p baho qoldirdingiz' }
   const l = await one<{ id: string; business_id: string; owner_id: string | null; title: string; is_sample: boolean }>(
     `select l.id, l.business_id, b.owner_id, l.title, l.is_sample from listings l join businesses b on b.id = l.business_id where l.id = $1 and l.status <> 'deleted'`,
     [input.listingId],
@@ -36,7 +39,7 @@ export async function submitReview(input: { listingId: string; bookingId?: strin
   if (l.owner_id === u.id) return { ok: false, error: 'O‘z e’loningizga baho qo‘ya olmaysiz' }
   const rating = Math.min(5, Math.max(1, Math.round(Number(input.rating) || 0)))
   if (!input.rating) return { ok: false, error: 'Yulduzchani tanlang' }
-  const tags = (input.tags || []).filter((t) => REVIEW_TAGS.includes(t)).slice(0, 6)
+  const tags = (Array.isArray(input.tags) ? input.tags : []).filter((t) => REVIEW_TAGS.includes(t)).slice(0, 6)
   const body = clampText(input.body, 1000)
   const photo = input.photo && photoAllowed(input.photo) ? input.photo : null
   const existing = await one<{ id: string }>(`select id from reviews where user_id = $1 and listing_id = $2`, [u.id, l.id])

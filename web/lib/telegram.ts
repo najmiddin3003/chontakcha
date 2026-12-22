@@ -14,7 +14,7 @@ export function telegramEnabled(): boolean {
 export async function tgCall<T = any>(method: string, body: Record<string, unknown>): Promise<{ ok: boolean; result?: T; description?: string }> {
   if (!telegramEnabled()) return { ok: false, description: 'TELEGRAM_BOT_TOKEN yo‘q' }
   try {
-    const res = await fetch(`https://api.telegram.org/bot${token()}/${method}`, {
+    const res = await fetch(`${process.env.TELEGRAM_API_URL || 'https://api.telegram.org'}/bot${token()}/${method}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),

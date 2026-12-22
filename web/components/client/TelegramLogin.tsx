@@ -43,9 +43,9 @@ export function TelegramLogin({ next }: { next: string }) {
           setWaiting(false)
           router.replace(j.next || next)
           router.refresh()
-        } else if (j.status === 'expired' || j.status === 'none' || j.status === 'used') {
+        } else if (['expired', 'none', 'used', 'rejected'].includes(j.status)) {
           setWaiting(false)
-          setError('Kutish vaqti tugadi. Qaytadan bosing.')
+          setError(j.status === 'rejected' ? 'Kirish Telegram’da rad etildi.' : 'Kutish vaqti tugadi. Qaytadan bosing.')
           prepare()
         }
       } catch {}
@@ -80,7 +80,7 @@ export function TelegramLogin({ next }: { next: string }) {
           <span className="spinner" />
           <div>
             <b>Telegram’da tasdiqlashni kutyapmiz…</b>
-            <div className="small muted">Botda “Start” va “Raqamni yuborish”ni bosing, keyin shu sahifaga qayting.</div>
+            <div className="small muted">Botda “Start”, keyin “Raqamni yuborish” yoki “Ha, bu men”ni bosing va shu sahifaga qayting.</div>
           </div>
         </div>
       )}

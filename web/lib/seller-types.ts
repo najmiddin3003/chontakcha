@@ -67,7 +67,9 @@ export const EMPTY_LISTING: ListingInput = {
 export function photoAllowed(url: string): boolean {
   return (
     /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/[\w./-]+$/i.test(url) ||
-    /^\/api\/files\/[a-z0-9]+\.(jpg|png|webp)$/.test(url) ||
+    // lokal papka va “private” ombordagi rasmlar (sayt orqali beriladi)
+    /^\/api\/files\/[lbr]-[a-z0-9]+\.(jpg|png|webp)$/.test(url) ||
+    /^\/api\/files\/b\/[lbr]\/[\w-]+\.(jpg|png|webp)$/i.test(url) ||
     /^\/sample\/[a-z]+\.jpg$/.test(url)
   )
 }

@@ -48,7 +48,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <div>
               <b className="n">2</b>
               <span>
-                Botda <b>Start</b>, keyin <b>“Raqamni yuborish”</b>ni bosing.
+                Botda <b>Start</b>, keyin <b>“Raqamni yuborish”</b> yoki <b>“Ha, bu men”</b>ni bosing.
               </span>
             </div>
             <div>

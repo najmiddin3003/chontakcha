@@ -9,7 +9,8 @@ export const maxDuration = 60
 /** Har kuni: obuna eslatmalari, eski narx eslatmasi, eski tokenlarni tozalash. */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET
-  if (secret && req.headers.get('authorization') !== `Bearer ${secret}`) return new Response('unauthorized', { status: 401 })
+  const fromCron = secret ? req.headers.get('authorization') === `Bearer ${secret}` : !process.env.VERCEL || /^vercel-cron\//.test(req.headers.get('user-agent') || '')
+  if (!fromCron) return new Response('unauthorized', { status: 401 })
   const out: Record<string, number> = {}
   const today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10)
   // Bir kunda faqat bir marta eslatma yuboriladi (qayta chaqirilsa — faqat tozalash).
@@ -70,6 +71,12 @@ export async function GET(req: Request) {
   // 5) Tozalash
   await q(`delete from login_tokens where created_at < now() - interval '2 days'`)
   await q(`update bookings set status = 'done' where status = 'confirmed' and day < to_char(now() + interval '5 hours' - interval '1 day', 'YYYY-MM-DD')`)
+  // Kuni o‘tib ketgan, javobsiz qolgan so‘rovlar yopiladi (xaridorga “Kutilmoqda” bo‘lib osilib qolmasin).
+  await q(`update bookings set status = 'rejected' where status = 'pending' and day < to_char(now() + interval '5 hours', 'YYYY-MM-DD')`)
   await q(`delete from notifications where created_at < now() - interval '120 days'`)
+  // “Suhbatlar 6 oy saqlanadi” degan va’da (Xabarlar sahifasi).
+  await q(`delete from conversations where last_at < now() - interval '6 months'`)
+  await q(`delete from api_sessions where last_used < now() - interval '180 days'`)
+  await q(`delete from rate_limits where reset_at < now()`)
   return Response.json({ ok: true, ...out })
 }

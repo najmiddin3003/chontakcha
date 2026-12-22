@@ -1,7 +1,8 @@
 'use server'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { refresh } from 'next/cache'
+import { softRefresh as refresh } from '@/lib/refresh'
+import { deleteAccountCore } from '@/lib/account'
 import { q } from '@/lib/db'
 import { areaById } from '@/lib/geo'
 import { oneLine } from '@/lib/format'
@@ -50,10 +51,7 @@ export async function deleteAccount(formData: FormData) {
   if (String(formData.get('confirm') || '').trim().toLowerCase() !== 'o‘chirish' && String(formData.get('confirm') || '').trim().toLowerCase() !== "o'chirish") {
     redirect('/profil/sozlamalar?xato=tasdiq')
   }
-  // Biznes e’lonlari yashiriladi, foydalanuvchi ma’lumotlari o‘chiriladi.
-  await q(`update listings set status = 'deleted' where business_id in (select id from businesses where owner_id = $1)`, [u.id])
-  await q(`update businesses set status = 'deleted', owner_id = null where owner_id = $1`, [u.id])
-  await q(`delete from users where id = $1`, [u.id])
+  await deleteAccountCore(u.id)
   await clearSessionCookie()
   redirect('/?hisob=ochirildi')
 }

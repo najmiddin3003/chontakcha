@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { myBookings } from '@/lib/queries'
+import type { MyBooking as B } from '@/lib/types'
 import { requireUser } from '@/lib/session'
 import { dayLong, dayWord, km, money, tk, tkDate } from '@/lib/format'
 import { rangeLabel } from '@/lib/bookings'
@@ -14,11 +15,6 @@ import { openChat } from '@/app/_actions/chat'
 
 export const metadata: Metadata = { title: 'Bandlarim', robots: { index: false } }
 
-type B = {
-  id: string; day: string; start_hour: number; hours: number; room: string | null; price: number; status: string; note: string
-  listing_id: string; title: string; unit: string; business_id: string; biz_name: string; biz_color: string; biz_logo: string | null
-  lat: number; lng: number; reviewed: boolean; is_sample: boolean
-}
 
 const STATUS: Record<string, [string, string]> = {
   pending: ['Kutilmoqda', 'amber'],
@@ -32,14 +28,7 @@ export default async function MyBookings({ searchParams }: { searchParams: Promi
   const u = await requireUser('/bandlarim')
   const v = await getViewer()
   const { tab = 'kelgusi' } = await searchParams
-  const rows = await q<B>(
-    `select k.id, k.day, k.start_hour, k.hours, k.room, k.price, k.status, k.note, k.listing_id, l.title, l.unit, k.business_id,
-            b.name as biz_name, b.color as biz_color, b.logo_url as biz_logo, b.lat, b.lng, b.is_sample,
-            exists (select 1 from reviews r where r.user_id = k.user_id and r.listing_id = k.listing_id) as reviewed
-     from bookings k join listings l on l.id = k.listing_id join businesses b on b.id = k.business_id
-     where k.user_id = $1 order by k.day desc, k.start_hour desc limit 200`,
-    [u.id],
-  )
+  const rows = await myBookings(u.id)
   const today = tkDate()
   const nowH = tk().getUTCHours()
   const isFuture = (r: B) => r.day > today || (r.day === today && r.start_hour + r.hours > nowH)

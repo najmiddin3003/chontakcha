@@ -1,4 +1,4 @@
-import { one, q } from './db'
+import { one, q, tx } from './db'
 import { addDays, dayLong, dayWord, money, pad2, tk, tkDate } from './format'
 import { newId } from './ids'
 import { notify } from './notify'
@@ -61,9 +61,9 @@ export async function createBookingCore(
   const cfg = cfgOf(l.booking_cfg)
   const today = tkDate()
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.day) || input.day < today || input.day > addDays(today, 14)) return { ok: false, error: 'Sanani tanlang' }
-  const hours = Math.min(6, Math.max(1, Math.floor(input.hours)))
-  const start = Math.floor(input.start)
-  if (start < cfg.start || start + hours > cfg.end) return { ok: false, error: 'Vaqt ish vaqtiga to‘g‘ri kelmaydi' }
+  const hours = Math.min(6, Math.max(1, Math.floor(Number(input.hours)) || 1))
+  const start = Math.floor(Number(input.start))
+  if (!Number.isFinite(start) || start < cfg.start || start + hours > cfg.end) return { ok: false, error: 'Vaqt ish vaqtiga to‘g‘ri kelmaydi' }
   if (input.day === today && start <= tk().getUTCHours()) return { ok: false, error: 'Bu vaqt o‘tib ketgan' }
   const room = cfg.rooms.length ? (cfg.rooms.includes(String(input.room)) ? String(input.room) : cfg.rooms[0]) : null
   const busy = await busyHours(l.id, input.day)
@@ -73,11 +73,19 @@ export async function createBookingCore(
   if (dup) return { ok: false, error: 'Shu kunga so‘rovingiz bor — sotuvchi javobini kuting' }
   const id = newId()
   const price = bookingPrice(l.price, l.unit, hours)
-  await q(
-    `insert into bookings (id, listing_id, business_id, user_id, day, start_hour, hours, room, note, price, status)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'pending')`,
-    [id, l.id, l.business_id, userId, input.day, start, hours, room, input.note.slice(0, 300), price],
-  )
+  // Ikki kishi bir vaqtda bosganda ham bitta vaqtga bitta band tushadi: shu e’lon va kun bo‘yicha qulf olinadi, keyin qayta tekshiriladi.
+  await tx([
+    { text: `select pg_advisory_xact_lock(hashtextextended($1, 0))`, params: [`bk:${l.id}:${input.day}`] },
+    {
+      text: `insert into bookings (id, listing_id, business_id, user_id, day, start_hour, hours, room, note, price, status)
+             select $1, $2, $3, $4, $5, $6::int, $7::int, $8::text, $9, $10::float8, 'pending'
+             where not exists (
+               select 1 from bookings where listing_id = $2 and day = $5 and coalesce(room, '') = coalesce($8::text, '')
+                 and status in ('pending', 'confirmed') and start_hour < $6::int + $7::int and start_hour + hours > $6::int)`,
+      params: [id, l.id, l.business_id, userId, input.day, start, hours, room, input.note.slice(0, 300), price],
+    },
+  ])
+  if (!(await one(`select 1 from bookings where id = $1`, [id]))) return { ok: false, error: 'Bu vaqt hozirgina band qilindi. Boshqa vaqtni tanlang' }
   if (l.owner_id) {
     const buyer = await one<{ name: string }>(`select name from users where id = $1`, [userId])
     await notify(
@@ -105,7 +113,8 @@ export async function decideBookingCore(actorId: string, bookingId: string, acce
   )
   if (!b || b.owner_id !== actorId) return { ok: false, error: 'Band topilmadi' }
   if (b.status !== 'pending') return { ok: false, error: 'Bu so‘rovga allaqachon javob berilgan' }
-  await q(`update bookings set status = $2 where id = $1`, [bookingId, accept ? 'confirmed' : 'rejected'])
+  const upd = await q(`update bookings set status = $2 where id = $1 and status = 'pending' returning id`, [bookingId, accept ? 'confirmed' : 'rejected'])
+  if (!upd.length) return { ok: false, error: 'Bu so‘rovga allaqachon javob berilgan' }
   await notify(
     b.user_id,
     {
@@ -127,7 +136,8 @@ export async function cancelBookingCore(userId: string, bookingId: string): Prom
   )
   if (!b || b.user_id !== userId) return { ok: false, error: 'Band topilmadi' }
   if (!['pending', 'confirmed'].includes(b.status)) return { ok: false, error: 'Bu bandni bekor qilib bo‘lmaydi' }
-  await q(`update bookings set status = 'cancelled' where id = $1`, [bookingId])
+  const upd = await q(`update bookings set status = 'cancelled' where id = $1 and status in ('pending', 'confirmed') returning id`, [bookingId])
+  if (!upd.length) return { ok: false, error: 'Bu bandni bekor qilib bo‘lmaydi' }
   if (b.owner_id) {
     await notify(
       b.owner_id,

@@ -26,7 +26,7 @@ function hm(iso: string) {
 const QUICK_BUYER = ['Hali bormi?', 'Oxirgi narxi qancha?', 'Yetkazib berasizmi?', 'Qachongacha ochiqsiz?']
 const QUICK_SELLER = ['Ha, bor', 'Bugun kelishingiz mumkin', 'Yetkazib beramiz', 'Afsuski, tugagan']
 
-export function ChatThread({ convId, role, initial }: { convId: string; role: 'buyer' | 'seller'; initial: M[] }) {
+export function ChatThread({ convId, role, initial, blocked }: { convId: string; role: 'buyer' | 'seller'; initial: M[]; blocked: null | 'me' | 'them' }) {
   const [msgs, setMsgs] = useState<M[]>(initial)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
@@ -128,7 +128,13 @@ export function ChatThread({ convId, role, initial }: { convId: string; role: 'b
           )
         })}
       </div>
-      <div className="quick">
+      {blocked && (
+        <div className="note amber mt12">
+          <Icon name="ban" />
+          <div>{blocked === 'me' ? 'Siz bu suhbatni bloklagansiz. Yozish uchun “⋯” tugmasidan blokdan chiqaring.' : 'Suhbatdosh xabarlarni yopib qo‘ygan.'}</div>
+        </div>
+      )}
+      <div className="quick" hidden={Boolean(blocked)} style={blocked ? { display: 'none' } : undefined}>
         {quick.map((q) => (
           <button key={q} type="button" onClick={() => send(q)} disabled={sending}>
             {q}
@@ -137,6 +143,7 @@ export function ChatThread({ convId, role, initial }: { convId: string; role: 'b
       </div>
       <form
         className="composer"
+        style={blocked ? { display: 'none' } : undefined}
         onSubmit={(e) => {
           e.preventDefault()
           send(text)

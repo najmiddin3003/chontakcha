@@ -105,10 +105,13 @@ async function migrate(d: Driver) {
 
 function ready(d: Driver): Promise<void> {
   if (!g.__chReady) {
-    g.__chReady = migrate(d).catch((e) => {
-      g.__chReady = null
-      throw e
-    })
+    // Ikki server nusxasi bir vaqtda migratsiya qilsa, biri xato olishi mumkin — ikkinchi urinishda jadval tayyor bo‘ladi.
+    g.__chReady = migrate(d)
+      .catch(() => migrate(d))
+      .catch((e) => {
+        g.__chReady = null
+        throw e
+      })
   }
   return g.__chReady
 }

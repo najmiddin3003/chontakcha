@@ -1,47 +1,31 @@
 'use server'
 import { redirect } from 'next/navigation'
-import { one } from '@/lib/db'
-import { logEvent } from '@/lib/events'
-import { newId } from '@/lib/ids'
+import { openChatCore, openChatWithBuyerCore, setConvBlock } from '@/lib/chat'
+import { softRefresh } from '@/lib/refresh'
 import { getUser } from '@/lib/session'
 
 export async function openChat(listingId: string | null, businessId: string | null) {
   const u = await getUser()
   const back = listingId ? `/e/${listingId}` : `/b/${businessId}`
   if (!u) redirect('/kirish?next=' + encodeURIComponent(back))
-  let bizId = businessId
-  if (listingId) {
-    const l = await one<{ business_id: string; is_sample: boolean }>(`select business_id, is_sample from listings where id = $1`, [listingId])
-    if (!l) redirect('/')
-    if (l.is_sample) redirect(back)
-    bizId = l.business_id
-  }
-  const b = await one<{ id: string; owner_id: string | null; is_sample: boolean }>(`select id, owner_id, is_sample from businesses where id = $1`, [bizId])
-  if (!b || b.is_sample || !b.owner_id) redirect(back)
-  if (b.owner_id === u.id) redirect('/xabarlar?rol=sotuvchi')
-  const conv = await one<{ id: string; created: boolean }>(
-    `insert into conversations (id, business_id, buyer_id, listing_id) values ($1, $2, $3, $4)
-     on conflict (business_id, buyer_id) do update set listing_id = coalesce(excluded.listing_id, conversations.listing_id)
-     returning id, (xmax = 0) as created`,
-    [newId(), b.id, u.id, listingId],
-  )
-  if (conv?.created) await logEvent(b.id, listingId, 'chat', u.id)
-  redirect(`/xabarlar/${conv!.id}`)
+  const r = await openChatCore(u.id, listingId, businessId)
+  if (r.ok) redirect(`/xabarlar/${r.id}`)
+  redirect(r.own ? '/xabarlar?rol=sotuvchi' : back)
 }
 
 /** Sotuvchi band qilgan xaridor bilan suhbatni ochadi. */
 export async function openChatWithBuyer(bookingId: string) {
   const u = await getUser()
   if (!u) redirect('/kirish?next=/biznes/bandlar')
-  const k = await one<{ business_id: string; user_id: string; listing_id: string; owner_id: string }>(
-    `select k.business_id, k.user_id, k.listing_id, b.owner_id from bookings k join businesses b on b.id = k.business_id where k.id = $1`,
-    [bookingId],
-  )
-  if (!k || k.owner_id !== u.id) redirect('/biznes/bandlar')
-  const conv = await one<{ id: string }>(
-    `insert into conversations (id, business_id, buyer_id, listing_id) values ($1, $2, $3, $4)
-     on conflict (business_id, buyer_id) do update set listing_id = excluded.listing_id returning id`,
-    [newId(), k.business_id, k.user_id, k.listing_id],
-  )
-  redirect(`/xabarlar/${conv!.id}`)
+  const id = await openChatWithBuyerCore(u.id, bookingId)
+  redirect(id ? `/xabarlar/${id}` : '/biznes/bandlar')
+}
+
+/** Suhbatdoshni bloklash yoki blokdan chiqarish. */
+export async function blockChat(convId: string, on: boolean): Promise<{ ok: boolean; error?: string }> {
+  const u = await getUser()
+  if (!u) return { ok: false, error: 'Avval kiring' }
+  const ok = await setConvBlock(convId, u.id, on)
+  softRefresh()
+  return ok ? { ok: true } : { ok: false, error: 'Suhbat topilmadi' }
 }

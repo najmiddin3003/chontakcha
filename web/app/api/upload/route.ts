@@ -12,6 +12,14 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 const MAX_BYTES = 4 * 1024 * 1024 // brauzer rasmni ~1280px JPEG’ga kichraytiradi (odatda 150–500 KB)
 const PER_HOUR = 60
 
+/** Fayl haqiqatan ham rasm ekanini birinchi baytlaridan tekshiradi (brauzer aytgan turga ishonmaymiz). */
+function sniff(b: Uint8Array): string | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg'
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return 'image/png'
+  const s = String.fromCharCode(...b.slice(0, 12))
+  return s.startsWith('RIFF') && s.slice(8) === 'WEBP' ? 'image/webp' : null
+}
+
 function fail(error: string, status = 400) {
   return Response.json({ error }, { status })
 }
@@ -35,7 +43,8 @@ export async function POST(req: Request) {
   if (!/^(l|b|r)$/.test(kind)) return fail('Noto‘g‘ri so‘rov')
   if (!(file instanceof File) || !file.size) return fail('Rasm topilmadi')
   if (file.size > MAX_BYTES) return fail('Rasm juda katta (4 MB dan oshmasin)')
-  const ext = TYPES[file.type]
+  const type = sniff(new Uint8Array(await file.slice(0, 12).arrayBuffer()))
+  const ext = type && TYPES[type]
   if (!ext) return fail('Faqat JPG, PNG yoki WEBP rasm yuklash mumkin')
 
   const recent = await one<{ n: number }>(
@@ -58,7 +67,7 @@ export async function POST(req: Request) {
     await fs.writeFile(`.data/uploads/${name}`, Buffer.from(await file.arrayBuffer()))
     url = `/api/files/${name}`
   } else {
-    const opts = { addRandomSuffix: true, contentType: file.type, cacheControlMaxAge: 31536000, ...blobAuth() }
+    const opts = { addRandomSuffix: true, contentType: type, cacheControlMaxAge: 31536000, ...blobAuth() }
     try {
       url = (await put(pathname, file, { access: 'public', ...opts })).url
     } catch (e) {

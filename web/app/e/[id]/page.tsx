@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { after } from 'next/server'
 import { headers } from 'next/headers'
-import { q, one } from '@/lib/db'
+import { activePromo, isFavorite, listingReviews } from '@/lib/queries'
 import { cards, getBusiness, getListing, businessVisible, bizRating } from '@/lib/listings'
 import { getViewer } from '@/lib/session'
 import { categoryById } from '@/lib/categories'
@@ -20,6 +20,7 @@ import { Gallery } from '@/components/client/Gallery'
 import { FavButton } from '@/components/client/FavButton'
 import { ShareButton } from '@/components/client/ShareButton'
 import { CallButton, DisabledAction, RevealPhone, RouteButton } from '@/components/client/ContactActions'
+import { ReportReview } from '@/components/client/ReportReview'
 import { ReportButton } from '@/components/client/ReportButton'
 import { openChat } from '@/app/_actions/chat'
 
@@ -61,16 +62,9 @@ export default async function ListingPage({ params }: Params) {
     cards({ lat: v.lat, lng: v.lng, userId: uid, normTitle: l.norm_title, unit: l.unit, sort: 'arzon', limit: 12 }),
     cards({ lat: v.lat, lng: v.lng, userId: uid, category: l.category, excludeId: l.id, sort: 'yaqin', limit: 12 }),
     bizRating(b.id),
-    q<{ id: string; rating: number; body: string; tags: string[]; reply: string | null; created_at: Date; name: string; photo_url: string | null }>(
-      `select r.id, r.rating, r.body, r.tags, r.reply, r.created_at, r.photo_url, u.name
-       from reviews r join users u on u.id = r.user_id where r.listing_id = $1 order by r.created_at desc limit 20`,
-      [l.id],
-    ),
-    uid ? one(`select 1 from favorites where user_id = $1 and listing_id = $2`, [uid, l.id]) : Promise.resolve(null),
-    one<{ body: string; until: string | null }>(
-      `select body, until from promotions where business_id = $1 and (until is null or until >= to_char(now() + interval '5 hours', 'YYYY-MM-DD')) order by created_at desc limit 1`,
-      [b.id],
-    ),
+    listingReviews(l.id),
+    isFavorite(uid, l.id),
+    activePromo(b.id),
   ])
   const me = offers.find((o) => o.id === l.id)
   const cheapest = offers.length > 1 ? offers[0] : null
@@ -170,7 +164,7 @@ export default async function ListingPage({ params }: Params) {
       top={
         <TopBack fallback="/">
           <ShareButton title={l.title} text={`${l.title} — ${money(l.price)} ${l.unit}`} listingId={l.id} />
-          <FavButton id={l.id} on={Boolean(favRow)} authed={authed} large disabledReason={undefined} />
+          <FavButton id={l.id} on={favRow} authed={authed} large disabledReason={undefined} />
         </TopBack>
       }
       nav={null}
@@ -427,6 +421,7 @@ export default async function ListingPage({ params }: Params) {
                           {ago(r.created_at)} · <Stars n={r.rating} size={13} />
                         </div>
                       </div>
+                      {authed && r.user_id !== uid && <ReportReview id={r.id} />}
                     </div>
                     {r.body && <div className="body">{r.body}</div>}
                     {r.tags?.length ? (

@@ -38,12 +38,19 @@ async function send(chatId: number, html: string, extra: Record<string, unknown>
   await tgCall('sendMessage', { chat_id: chatId, text: html, parse_mode: 'HTML', link_preview_options: { is_disabled: true }, ...extra })
 }
 
-async function confirmLogin(chatId: number, token: string, userId: string) {
-  await q(`update login_tokens set status = 'confirmed', user_id = $2 where token = $1`, [token, userId])
-  const finish = `${appUrl()}/api/auth/telegram/finish?t=${token}`
-  await send(chatId, '✅ <b>Kirish tasdiqlandi.</b>\nSaytga qayting — sahifa o‘zi yangilanadi. Ochilmasa, pastdagi tugmani bosing.', {
-    reply_markup: finish.startsWith('https://') ? { inline_keyboard: [[{ text: 'Saytga qaytish', url: finish }]] } : { remove_keyboard: true },
+async function confirmLogin(chatId: number, token: string, userId: string): Promise<boolean> {
+  const row = await one<{ poll_hash: string | null }>(
+    `update login_tokens set status = 'confirmed', user_id = $2
+     where token = $1 and status in ('pending', 'awaiting_contact', 'awaiting_ok') and created_at > now() - interval '15 minutes' returning poll_hash`,
+    [token, userId],
+  )
+  if (!row) return false
+  const app = Boolean(row.poll_hash)
+  const back = app ? `${appUrl()}/api/v1/auth/return` : `${appUrl()}/api/auth/telegram/finish?t=${token}`
+  await send(chatId, `✅ <b>Kirish tasdiqlandi.</b>\n${app ? 'Ilovaga' : 'Saytga'} qayting — sahifa o‘zi yangilanadi. Ochilmasa, pastdagi tugmani bosing.`, {
+    reply_markup: back.startsWith('https://') ? { inline_keyboard: [[{ text: app ? 'Ilovaga qaytish' : 'Saytga qaytish', url: back }]] } : { remove_keyboard: true },
   })
+  return true
 }
 
 async function onStart(m: TgMessage, from: TgUser, payload: string | undefined) {
@@ -55,7 +62,7 @@ async function onStart(m: TgMessage, from: TgUser, payload: string | undefined) 
     `select token, status from login_tokens where token = $1 and created_at > now() - interval '15 minutes'`,
     [payload],
   )
-  if (!row || !['pending', 'awaiting_contact'].includes(row.status)) {
+  if (!row || !['pending', 'awaiting_contact', 'awaiting_ok'].includes(row.status)) {
     await send(m.chat.id, 'Bu havola eskirgan yoki ishlatilgan. Saytda <b>“Telegram orqali kirish”</b> tugmasini qaytadan bosing.')
     return
   }
@@ -68,11 +75,15 @@ async function onStart(m: TgMessage, from: TgUser, payload: string | undefined) 
   await q(`update login_tokens set tg_id = $2 where token = $1`, [payload, tgId])
   if (u?.phone) {
     await q(`update users set tg_username = $2, last_seen = now() where id = $1`, [u.id, from.username || null])
-    await confirmLogin(m.chat.id, payload, u.id)
+    // Birov o‘zi boshlagan kirish havolasini yuborib, hisobni egallab olmasligi uchun alohida tasdiq so‘raymiz.
+    await q(`update login_tokens set status = 'awaiting_ok' where token = $1`, [payload])
+    await send(m.chat.id, '<b>Cho‘ntakcha’ga kirasizmi?</b>\n\nKirishni hozir o‘zingiz boshlagan bo‘lsangizgina tasdiqlang. Havolani sizga boshqa odam yuborgan bo‘lsa — rad eting.', {
+      reply_markup: { inline_keyboard: [[{ text: '✅ Ha, bu men', callback_data: `lg:${payload}:ok` }, { text: '❌ Yo‘q', callback_data: `lg:${payload}:no` }]] },
+    })
     return
   }
   await q(`update login_tokens set status = 'awaiting_contact' where token = $1`, [payload])
-  await send(m.chat.id, 'Cho‘ntakcha’ga kirish uchun telefon raqamingizni yuboring 👇\n\nRaqamingiz sotuvchilarga avtomatik ko‘rsatilmaydi.', {
+  await send(m.chat.id, 'Cho‘ntakcha’ga kirish uchun telefon raqamingizni yuboring 👇\n\nRaqamingiz sotuvchilarga avtomatik ko‘rsatilmaydi.\n\n⚠️ Bu havolani sizga boshqa odam yuborgan bo‘lsa, raqam yubormang.', {
     reply_markup: { keyboard: [[{ text: '📱 Raqamni yuborish', request_contact: true }]], resize_keyboard: true, one_time_keyboard: true },
   })
 }
@@ -120,15 +131,27 @@ async function onContact(m: TgMessage, from: TgUser) {
   }
   await send(m.chat.id, '✅ Rahmat! Raqamingiz tasdiqlandi.', { reply_markup: { remove_keyboard: true } })
   const row = await one<{ token: string }>(
-    `select token from login_tokens where tg_id = $1 and status = 'awaiting_contact' and created_at > now() - interval '15 minutes' order by created_at desc limit 1`,
+    `select token from login_tokens where tg_id = $1 and status in ('awaiting_contact', 'awaiting_ok') and created_at > now() - interval '15 minutes' order by created_at desc limit 1`,
     [tgId],
   )
   if (row) await confirmLogin(m.chat.id, row.token, u.id)
   else await send(m.chat.id, 'Endi saytdagi <b>“Telegram orqali kirish”</b> tugmasini bosing — bir bosishda kirasiz.')
 }
 
+async function onLoginAnswer(cb: TgCallback, token: string, ok: boolean) {
+  const u = await one<{ id: string }>(`select id from users where tg_id = $1 and not blocked`, [String(cb.from.id)])
+  const mine = u && (await one(`select 1 from login_tokens where token = $1 and tg_id = $2 and status = 'awaiting_ok'`, [token, String(cb.from.id)]))
+  let done = false
+  if (mine && ok) done = await confirmLogin(cb.from.id, token, u.id)
+  if (mine && !ok) await q(`update login_tokens set status = 'rejected' where token = $1 and status = 'awaiting_ok'`, [token])
+  await tgCall('answerCallbackQuery', { callback_query_id: cb.id, text: !mine || (ok && !done) ? 'Havola eskirgan. Qaytadan urinib ko‘ring.' : ok ? 'Tasdiqlandi' : 'Rad etildi' })
+  if (cb.message) await tgCall('editMessageReplyMarkup', { chat_id: cb.message.chat.id, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } })
+}
+
 async function onCallback(cb: TgCallback) {
   const data = cb.data || ''
+  const lg = /^lg:([a-f0-9]{16,64}):(ok|no)$/.exec(data)
+  if (lg) return onLoginAnswer(cb, lg[1], lg[2] === 'ok')
   const mm = /^bk:([a-z0-9]+):(ok|no)$/.exec(data)
   if (!mm) {
     await tgCall('answerCallbackQuery', { callback_query_id: cb.id })

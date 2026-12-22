@@ -1,27 +1,15 @@
 import Link from 'next/link'
 import Form from 'next/form'
 import { cache } from 'react'
-import { one } from '@/lib/db'
+import { countsFor } from '@/lib/queries'
 import { getViewer } from '@/lib/session'
 import { CATEGORIES } from '@/lib/categories'
+import type { Counts } from '@/lib/types'
 import { Icon, type IconName } from './Icon'
 import { AreaPicker } from './client/AreaPicker'
 import { BackButton } from './client/BackButton'
 
-export type Counts = { msgs: number; notifs: number; bk: number; bizId: string | null }
-
-export const getCounts = cache(async (userId: string): Promise<Counts> => {
-  const r = await one<{ msgs: number; notifs: number; bk: number; biz_id: string | null }>(
-    `select
-       (select coalesce(sum(buyer_unread), 0)::int from conversations where buyer_id = $1)
-       + (select coalesce(sum(c.seller_unread), 0)::int from conversations c join businesses b on b.id = c.business_id where b.owner_id = $1) as msgs,
-       (select count(*)::int from notifications where user_id = $1 and not read) as notifs,
-       (select count(*)::int from bookings k join businesses b on b.id = k.business_id where b.owner_id = $1 and k.status = 'pending') as bk,
-       (select id from businesses where owner_id = $1 limit 1) as biz_id`,
-    [userId],
-  )
-  return { msgs: r?.msgs ?? 0, notifs: r?.notifs ?? 0, bk: r?.bk ?? 0, bizId: r?.biz_id ?? null }
-})
+export const getCounts = cache(countsFor)
 
 type NavKind = 'buyer' | 'seller' | null
 

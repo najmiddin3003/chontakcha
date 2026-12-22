@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { one } from '@/lib/db'
+import { profileStats } from '@/lib/queries'
 import { getViewer, requireUser } from '@/lib/session'
 import { phonePretty } from '@/lib/format'
 import { areaById } from '@/lib/geo'
@@ -15,13 +15,7 @@ export default async function ProfilePage() {
   const u = await requireUser('/profil')
   const v = await getViewer()
   const counts = await getCounts(u.id)
-  const st = await one<{ saved: number; bookings: number; pending: number; follows: number }>(
-    `select (select count(*)::int from favorites where user_id = $1) as saved,
-            (select count(*)::int from bookings where user_id = $1 and status in ('pending','confirmed') and day >= to_char(now() + interval '5 hours', 'YYYY-MM-DD')) as bookings,
-            (select count(*)::int from bookings where user_id = $1 and status = 'pending') as pending,
-            (select count(*)::int from follows where user_id = $1) as follows`,
-    [u.id],
-  )
+  const st = await profileStats(u.id)
   return (
     <Shell active="profil" sheet="narrow" top={<div className="mtop-row"><span className="grow" /><Link href="/profil/sozlamalar" className="cbtn white round" aria-label="Sozlamalar"><Icon name="gear" size={22} /></Link></div>}>
       <div className="inner">

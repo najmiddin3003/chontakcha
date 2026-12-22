@@ -1,5 +1,21 @@
 import type { NextConfig } from 'next'
 
+const dev = process.env.NODE_ENV !== 'production'
+
+// Sahifa faqat o‘z manbalaridan kod yuklaydi; rasmlar — sayt, Vercel Blob va OpenStreetMap’dan.
+const csp = [
+  `default-src 'self'`,
+  `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org https://*.public.blob.vercel-storage.com`,
+  `font-src 'self' data:`,
+  `connect-src 'self'${dev ? ' ws:' : ''}`,
+  `object-src 'none'`,
+  `base-uri 'self'`,
+  `form-action 'self'`,
+  `frame-ancestors 'self'`,
+].join('; ')
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   devIndicators: false,
@@ -17,6 +33,8 @@ const nextConfig: NextConfig = {
       {
         source: '/:path*',
         headers: [
+          { key: 'Content-Security-Policy', value: csp },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },

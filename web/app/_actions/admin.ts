@@ -1,6 +1,6 @@
 'use server'
 import { notFound } from 'next/navigation'
-import { refresh } from 'next/cache'
+import { softRefresh as refresh } from '@/lib/refresh'
 import { one, q, tx } from '@/lib/db'
 import { getUser } from '@/lib/session'
 import { notify } from '@/lib/notify'
@@ -55,10 +55,20 @@ export async function adminResolveReport(id: number) {
   refresh()
 }
 
+/** Haqoratli yoki soxta izohni o‘chiradi (unga tegishli shikoyatlar ham yopiladi). */
+export async function adminDeleteReview(id: string) {
+  await admin()
+  await q(`delete from reviews where id = $1`, [id])
+  refresh()
+}
+
 export async function adminBlockUser(id: string, blocked: boolean) {
   const u = await admin()
   if (id === u.id) return
   await q(`update users set blocked = $2 where id = $1`, [id, blocked])
+  if (blocked) await q(`delete from api_sessions where user_id = $1`, [id])
+  // Bloklangan sotuvchining biznesi ham ko‘rinmay turadi.
+  await q(`update businesses set status = $2 where owner_id = $1 and status in ('active', 'blocked')`, [id, blocked ? 'blocked' : 'active'])
   refresh()
 }
 

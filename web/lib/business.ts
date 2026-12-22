@@ -4,19 +4,9 @@ import { cache } from 'react'
 import { one } from './db'
 import { GRACE_DAYS, SUB_PRICE } from './categories'
 import { dateLong, money } from './format'
-import type { BusinessFull } from './listings'
+import type { BusinessFull, SubInfo, SubState } from './types'
 
-export type SubState = 'sample' | 'trial' | 'active' | 'grace' | 'expired' | 'none'
-export type SubInfo = {
-  state: SubState
-  daysLeft: number
-  until: Date | null
-  graceUntil: Date | null
-  visible: boolean
-  title: string
-  text: string
-  paid: boolean
-}
+export type { SubInfo, SubState }
 
 export const myBusiness = cache(async (userId: string): Promise<(BusinessFull & { paid_count: number }) | null> => {
   return one<BusinessFull & { paid_count: number }>(

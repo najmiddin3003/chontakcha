@@ -1,6 +1,6 @@
 // Ma’lumotlar bazasi sxemasi. Har bir buyruq alohida bajariladi (Neon HTTP bitta so‘rovda bitta buyruq qabul qiladi).
 // Pul qiymatlari so‘mda, butun son sifatida `double precision` ustunlarda saqlanadi (ikkala drayver ham JS number qaytaradi).
-export const SCHEMA_VERSION = 1
+export const SCHEMA_VERSION = 2
 
 export const SCHEMA: string[] = [
   `create table if not exists meta (k text primary key, v text not null)`,
@@ -218,4 +218,47 @@ export const SCHEMA: string[] = [
     created_by text,
     created_at timestamptz not null default now()
   )`,
+
+  // ——— 2-versiya: mobil ilova, suhbatni bloklash, so‘rovlar chegarasi ———
+  `alter table users add column if not exists apple_sub text`,
+  `alter table users add column if not exists apple_refresh text`,
+  `create unique index if not exists users_apple_uq on users(apple_sub) where apple_sub is not null`,
+
+  // Ilova orqali kirish: poll_hash — ilovada qoladigan maxfiy kalitning xeshi (Telegram havolasida ko‘rinmaydi).
+  `alter table login_tokens add column if not exists poll_hash text`,
+  `create unique index if not exists login_tokens_poll on login_tokens(poll_hash) where poll_hash is not null`,
+
+  `create table if not exists api_sessions (
+    token_hash text primary key,
+    user_id text not null references users(id) on delete cascade,
+    device text not null default '',
+    created_at timestamptz not null default now(),
+    last_used timestamptz not null default now()
+  )`,
+  `create index if not exists api_sessions_user on api_sessions(user_id)`,
+
+  `create table if not exists push_tokens (
+    token text primary key,
+    user_id text not null references users(id) on delete cascade,
+    session_hash text references api_sessions(token_hash) on delete cascade,
+    platform text not null default '',
+    created_at timestamptz not null default now()
+  )`,
+  `create index if not exists push_tokens_user on push_tokens(user_id)`,
+
+  // Suhbatni kim bloklagan: 'buyer' | 'seller' | null
+  `alter table conversations add column if not exists blocked_by text`,
+  `alter table reports add column if not exists conversation_id text references conversations(id) on delete set null`,
+  `alter table reports add column if not exists review_id text references reviews(id) on delete cascade`,
+  `alter table reports add column if not exists target_user_id text references users(id) on delete cascade`,
+
+  `create table if not exists rate_limits (
+    k text primary key,
+    n integer not null,
+    reset_at timestamptz not null
+  )`,
+  `create index if not exists events_upload on events(user_id, created_at) where type = 'upload'`,
+  `create index if not exists favorites_listing on favorites(listing_id)`,
+  `create index if not exists follows_business on follows(business_id)`,
+  `create index if not exists conversations_buyer on conversations(buyer_id)`,
 ]

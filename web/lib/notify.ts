@@ -1,12 +1,13 @@
 import { one, q } from './db'
 import { esc, sendTg, telegramEnabled, type TgButton } from './telegram'
+import { sendPush } from './push'
 import { appUrl } from './url'
 
 export type Pref = 'price' | 'messages' | 'bookings' | 'follows'
 
 export type NotifyInput = { type: string; title: string; body?: string; link?: string; image?: string | null }
 
-/** Ilova ichidagi bildirishnoma + (sozlamaga ko‘ra) Telegram xabari. */
+/** Ilova ichidagi bildirishnoma + (sozlamaga ko‘ra) telefon ilovasi va Telegram xabari. */
 export async function notify(userId: string, n: NotifyInput, opts: { pref?: Pref; telegram?: boolean; inApp?: boolean; buttons?: TgButton[][] } = {}) {
   try {
     if (opts.inApp !== false) {
@@ -19,13 +20,15 @@ export async function notify(userId: string, n: NotifyInput, opts: { pref?: Pref
         n.image || null,
       ])
     }
-    if (opts.telegram === false || !telegramEnabled()) return
+    if (opts.telegram === false) return
     const u = await one<{ tg_id: string | null; notify: Record<string, boolean> | null; blocked: boolean }>(
       `select tg_id, notify, blocked from users where id = $1`,
       [userId],
     )
-    if (!u?.tg_id || u.blocked) return
+    if (!u || u.blocked) return
     if (opts.pref && u.notify && u.notify[opts.pref] === false) return
+    await sendPush(userId, { title: n.title, body: n.body, link: n.link }).catch((e) => console.error('push error', e))
+    if (!u.tg_id || !telegramEnabled()) return
     const url = appUrl() + (n.link || '/')
     await sendTg(u.tg_id, `<b>${esc(n.title)}</b>${n.body ? '\n' + esc(n.body) : ''}`, opts.buttons ?? [[{ text: 'Ochish', url }]])
   } catch (e) {

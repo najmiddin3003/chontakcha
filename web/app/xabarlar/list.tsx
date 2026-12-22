@@ -1,39 +1,10 @@
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { conversations } from '@/lib/queries'
+import type { ConvRow } from '@/lib/types'
 import { relShort, shortName } from '@/lib/format'
 import { Avatar, Empty, PersonAvatar } from '@/components/ui'
 
-export type ConvRow = {
-  id: string
-  role: 'buyer' | 'seller'
-  biz_name: string
-  biz_color: string
-  biz_logo: string | null
-  buyer_name: string
-  l_title: string | null
-  last_text: string
-  last_at: Date
-  unread: number
-}
-
-export async function loadConvs(userId: string, rol?: string): Promise<ConvRow[]> {
-  const rows = await q<ConvRow>(
-    `select c.id, case when c.buyer_id = $1 then 'buyer' else 'seller' end as role,
-            b.name as biz_name, b.color as biz_color, b.logo_url as biz_logo, u.name as buyer_name, l.title as l_title,
-            c.last_text, c.last_at, case when c.buyer_id = $1 then c.buyer_unread else c.seller_unread end as unread
-     from conversations c
-     join businesses b on b.id = c.business_id
-     join users u on u.id = c.buyer_id
-     left join listings l on l.id = c.listing_id
-     where (c.buyer_id = $1 or b.owner_id = $1)
-       and (c.last_text <> '' or c.buyer_id = $1)
-     order by c.last_at desc limit 200`,
-    [userId],
-  )
-  if (rol === 'sotuvchi') return rows.filter((r) => r.role === 'seller')
-  if (rol === 'xaridor') return rows.filter((r) => r.role === 'buyer')
-  return rows
-}
+export const loadConvs = conversations
 
 export function ConvList({ rows, activeId, empty = true }: { rows: ConvRow[]; activeId?: string; empty?: boolean }) {
   if (!rows.length && empty)

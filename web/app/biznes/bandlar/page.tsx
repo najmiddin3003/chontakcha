@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { q } from '@/lib/db'
+import { sellerBookings } from '@/lib/queries'
 import { requireBusiness } from '@/lib/business'
 import { addDays, DAY_SHORT, dayLong, dayWord, isoWeekday, MONTHS, tkDate } from '@/lib/format'
 import { rangeLabel } from '@/lib/bookings'
@@ -13,7 +13,6 @@ import { shortName } from '@/lib/format'
 
 export const metadata: Metadata = { title: 'Bandlar', robots: { index: false } }
 
-type K = { id: string; day: string; start_hour: number; hours: number; room: string | null; note: string; status: string; title: string; buyer: string; created_at: Date }
 
 export default async function SellerBookings({ searchParams }: { searchParams: Promise<{ kun?: string }> }) {
   const { b } = await requireBusiness('/biznes/bandlar')
@@ -21,13 +20,7 @@ export default async function SellerBookings({ searchParams }: { searchParams: P
   const today = tkDate()
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i))
   const sel = kun && /^\d{4}-\d{2}-\d{2}$/.test(kun) ? kun : today
-  const rows = await q<K>(
-    `select k.id, k.day, k.start_hour, k.hours, k.room, k.note, k.status, l.title, u.name as buyer, k.created_at
-     from bookings k join listings l on l.id = k.listing_id join users u on u.id = k.user_id
-     where k.business_id = $1 and k.day >= $2 and k.status in ('pending', 'confirmed')
-     order by k.day, k.start_hour`,
-    [b.id, addDays(today, -1)],
-  )
+  const rows = await sellerBookings(b.id)
   const pending = rows.filter((r) => r.status === 'pending' && r.day >= today)
   const confirmed = rows.filter((r) => r.status === 'confirmed' && r.day === sel)
   const perDay = (d: string) => rows.filter((r) => r.day === d).length
