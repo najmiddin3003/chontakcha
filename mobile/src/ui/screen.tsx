@@ -8,7 +8,7 @@ import { onStale, useApi, type Query } from '@/lib/api'
 import { useStore } from '@/lib/store'
 import { C, MAX_W, NAV_H, shadow } from '@/lib/theme'
 import { BadgeN, Btn, Empty, Grad, H1, Icon, Muted, Press, Spin, T, type IconName } from './core'
-import { kbProps } from './form'
+import { kbProps, useBottomInset } from './form'
 
 export type NavKind = 'buyer' | 'seller' | null
 
@@ -51,6 +51,7 @@ type Props = {
 /** Har bir ekranning asosi: gradient tepa, yumaloq oq panel, pastki menyu. */
 export function Screen({ children, top, nav = 'buyer', bar, fixed, title, sub, titleEnd, query, over, pad = true, style }: Props) {
   const ins = useSafeAreaInsets()
+  const bottom = useBottomInset()
   const [busy, setBusy] = useState(false)
   const refresh = query
     ? async () => {
@@ -87,7 +88,7 @@ export function Screen({ children, top, nav = 'buyer', bar, fixed, title, sub, t
           )}
           {over}
         </View>
-        {bar ? <View style={{ flexDirection: 'row', gap: 10, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 + (nav ? 0 : ins.bottom), alignItems: 'center' }}>{bar}</View> : null}
+        {bar ? <View style={{ flexDirection: 'row', gap: 10, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 + (nav ? 0 : bottom), alignItems: 'center' }}>{bar}</View> : null}
       </KeyboardAvoidingView>
       {nav ? <BottomNav kind={nav} /> : null}
     </Grad>

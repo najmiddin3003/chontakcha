@@ -10,7 +10,7 @@ import { askPush } from '@/lib/push'
 import { useStore } from '@/lib/store'
 import { C, FONT, MAX_W } from '@/lib/theme'
 import { Avatar, Grad, Icon, List, Muted, Note, Pic, Press, Row, T } from '@/ui/core'
-import { kbProps, Sheet } from '@/ui/form'
+import { kbProps, Sheet, useBottomInset } from '@/ui/form'
 import { ChatReport } from '@/ui/parts'
 import { CBtn, Gate, LoginNeeded, Screen, TopBack } from '@/ui/screen'
 import { toast } from '@/ui/toast'
@@ -36,6 +36,7 @@ export default function ChatScreen() {
 
 function Chat({ id, d, reload }: { id: string; d: Api['chat']; reload: () => Promise<void> }) {
   const ins = useSafeAreaInsets()
+  const bottom = useBottomInset()
   const seller = d.role === 'seller'
   const [extra, setExtra] = useState<M[]>([])
   const [blocked, setBlocked] = useState(d.blocked)
@@ -211,7 +212,7 @@ function Chat({ id, d, reload }: { id: string; d: Api['chat']; reload: () => Pro
         )}
       </View>
       {!blocked && (
-        <View style={{ backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', gap: 10, alignItems: 'flex-end', paddingTop: 10, paddingHorizontal: 12, paddingBottom: 10 + ins.bottom }}>
+        <View style={{ backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: C.line, flexDirection: 'row', gap: 10, alignItems: 'flex-end', paddingTop: 10, paddingHorizontal: 12, paddingBottom: 10 + bottom }}>
           <TextInput
             value={text}
             onChangeText={setText}

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Keyboard, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Switch as RNSwitch, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { money } from '@shared/format'
 import { C, FONT, isIOS, MAX_W } from '@/lib/theme'
@@ -211,4 +211,15 @@ export function RadioList({ items, value, onChange }: { items: string[]; value: 
     </List>
   )
 }
+/** Ekran pastidagi tizim chizig‘i uchun joy; klaviatura ochiq paytda kerak emas (0). */
+export function useBottomInset(): number {
+  const { bottom } = useSafeAreaInsets()
+  const [kb, setKb] = useState(false)
+  useEffect(() => {
+    const subs = [Keyboard.addListener(isIOS ? 'keyboardWillShow' : 'keyboardDidShow', () => setKb(true)), Keyboard.addListener(isIOS ? 'keyboardWillHide' : 'keyboardDidHide', () => setKb(false))]
+    return () => subs.forEach((x) => x.remove())
+  }, [])
+  return kb ? 0 : bottom
+}
+
 export const kbProps = { keyboardShouldPersistTaps: 'handled', keyboardDismissMode: isIOS ? 'interactive' : 'on-drag' } as const

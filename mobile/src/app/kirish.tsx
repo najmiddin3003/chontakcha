@@ -185,10 +185,18 @@ function Review({ onToken }: { onToken: (t: string) => void }) {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const send = async () => {
+    if (!code || busy) return
+    setBusy(true)
+    const r = await post<{ token: string }>('auth/review', { code: code.trim(), device: device() })
+    setBusy(false)
+    if (r.ok) onToken(r.token)
+    else setError(r.error)
+  }
   if (!on) return <LinkBtn label="Kod bilan kirish (Reviewer access)" c={C.muted} style={{ marginTop: 16, alignSelf: 'center' }} onPress={() => setOn(true)} />
   return (
     <Card style={{ marginTop: 16 }}>
-      <Input value={code} onChangeText={setCode} placeholder="Access code" autoCapitalize="none" autoCorrect={false} secureTextEntry />
+      <Input value={code} onChangeText={setCode} placeholder="Access code" autoCapitalize="none" autoCorrect={false} secureTextEntry returnKeyType="go" onSubmitEditing={send} />
       <Err>{error}</Err>
       <Btn
         kind="outline"
@@ -197,13 +205,7 @@ function Review({ onToken }: { onToken: (t: string) => void }) {
         busy={busy}
         disabled={!code}
         style={{ marginTop: 10 }}
-        onPress={async () => {
-          setBusy(true)
-          const r = await post<{ token: string }>('auth/review', { code: code.trim(), device: device() })
-          setBusy(false)
-          if (r.ok) onToken(r.token)
-          else setError(r.error)
-        }}
+        onPress={send}
       />
     </Card>
   )
