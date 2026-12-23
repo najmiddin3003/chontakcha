@@ -28,6 +28,8 @@ function headers(): Record<string, string> {
   }
 }
 
+const OFFLINE = 'Internet aloqasini tekshirib, qayta urinib ko‘ring'
+
 async function request<T>(path: string, init: RequestInit = {}, timeout = 20000): Promise<T> {
   const token = getState().token
   const ctl = new AbortController()
@@ -36,17 +38,20 @@ async function request<T>(path: string, init: RequestInit = {}, timeout = 20000)
   try {
     res = await fetch(SITE + path, { ...init, headers: { ...headers(), ...(init.headers as Record<string, string>) }, signal: ctl.signal })
   } catch {
-    throw new ApiError(0, 'Internet aloqasini tekshirib, qayta urinib ko‘ring')
+    throw new ApiError(0, OFFLINE)
   } finally {
     clearTimeout(t)
   }
-  const j = await res.json().catch(() => null)
-  if (res.status === 401 && token && token === getState().token) {
+  return finish<T>(res.status, await res.json().catch(() => null), token)
+}
+
+async function finish<T>(status: number, j: any, token: string | null): Promise<T> {
+  if (status === 401 && token && token === getState().token) {
     // Sessiya boshqa joydan yopilgan yoki muddati tugagan.
     clearCache()
     await setToken(null)
   }
-  if (!res.ok) throw new ApiError(res.status, j?.error || 'Serverda xatolik. Birozdan keyin urinib ko‘ring.')
+  if (status < 200 || status > 299) throw new ApiError(status, j?.error || 'Serverda xatolik. Birozdan keyin urinib ko‘ring.')
   return j as T
 }
 
@@ -65,8 +70,40 @@ export async function post<T extends object = Result>(path: string, body: object
   }
 }
 
+/**
+ * Telefondagi faylni yuboradi. Bu yerda `fetch` ishlatilmaydi: Expo’ning fetch’i `{ uri, name, type }` faylni qabul qilmaydi
+ * va so‘rovni umuman yubormaydi. XMLHttpRequest esa faylni to‘g‘ridan-to‘g‘ri diskdan o‘qib yuboradi.
+ */
+const sendForm = (form: FormData) =>
+  new Promise<[number, string]>((ok, no) => {
+    const x = new XMLHttpRequest()
+    x.open('POST', SITE + '/api/upload')
+    for (const [k, v] of Object.entries(headers())) x.setRequestHeader(k, v)
+    x.timeout = 60000
+    x.onload = () => ok([x.status, x.responseText])
+    x.onerror = () => no(new ApiError(0, OFFLINE))
+    x.ontimeout = () => no(new ApiError(0, 'Internet sekin — rasm yuborilmadi. Qayta urinib ko‘ring.'))
+    x.send(form)
+  })
+
 export async function uploadForm(form: FormData): Promise<string> {
-  const j = await request<{ url?: string; error?: string }>('/api/upload', { method: 'POST', body: form }, 60000)
+  const token = getState().token
+  // Rasmlar orasida server bo‘sh turgan ulanishni yopib qo‘yadi yoki mobil internet bir lahza uziladi — o‘zimiz qayta yuboramiz.
+  let sent: [number, string] | undefined
+  for (let i = 0; !sent; i++) {
+    try {
+      sent = await sendForm(form)
+    } catch (e) {
+      if (i === 2 || (e as Error).message !== OFFLINE) throw e
+      await new Promise((r) => setTimeout(r, 700 * (i + 1)))
+    }
+  }
+  const [status, body] = sent
+  let r: unknown = null
+  try {
+    r = JSON.parse(body)
+  } catch {}
+  const j = await finish<{ url?: string; error?: string }>(status, r, token)
   if (!j?.url) throw new Error(j?.error || 'Rasm yuklanmadi, qayta urinib ko‘ring')
   return j.url
 }
